@@ -30,29 +30,35 @@
       const byKey = {}; days.forEach((x) => { byKey[x.key] = x; x.hs = []; }); hours.forEach((x) => { const d = byKey[h.time[x.i].slice(0, 10)]; if (d) d.hs.push(x); });
       for (const x of days) {
         const i = di[x.key]; if (i == null) continue;
-        if (want === 'mix') { if (x.i > 0) blend(x, i); continue; }
+        if (want === 'mix') { blend(x, i); continue; }
         const a = g(md, 'temperature_2m_max', want, i), b = g(md, 'temperature_2m_min', want, i), c = g(md, 'weather_code', want, i), r = g(md, 'precipitation_sum', want, i);
         if (a != null && b != null) { x.hi = a; x.lo = b; x.src = want; } if (c != null) x.code = c; if (r != null) x.mm = r;
         for (const q of x.hs) { const k = ti[h.time[q.i]]; if (k == null) continue; const a1 = g(mh, 'temperature_2m', want, k), c1 = g(mh, 'weather_code', want, k), r1 = g(mh, 'precipitation', want, k), w1 = g(mh, 'wind_speed_10m', want, k); if (a1 != null) q.temp = a1; if (c1 != null) q.code = c1; if (r1 != null) q.mm = r1; if (w1 != null) q.wind = w1; }
       }
-      /* One day of the mix. The same rules are in Weather.java: temperature as learned (or the plain mean from day 2 on), the middle model for rain. */
+      /* One day of the mix. The same rules are in Weather.java: temperature as learned (or the plain mean), rain from the middle of all models.
+         Where the default has a fine local model (Mix.local), it keeps today's rain, and without anything learned also the temperature until tomorrow. */
       function blend(x, i) {
+        const fine = Mix.local(p.lat, p.lon), all = x.i > 0 || !fine;
         const ps = Mix.POOL.map((m) => [m, g(md, 'precipitation_sum', m, i), g(md, 'weather_code', m, i)]).filter((q) => q[1] != null && q[2] != null); x.n = ps.length;
-        if (ps.length > 2) { const cs = ps.map((q) => q[2]).sort((a, b) => a - b); x.code = cs[(cs.length - 1) >> 1]; x.mm = Mix.median(ps.map((q) => q[1])); const wet = !!WET[kindOf(x.code)], c = ps.filter((q) => !!WET[kindOf(q[2])] === wet); x.rep = c.sort((a, b) => Math.abs(a[1] - x.mm) - Math.abs(b[1] - x.mm))[0][0]; }
+        if (all && ps.length > 2) {
+          const cs = ps.map((q) => q[2]).sort((a, b) => a - b), ks = x.hs.map((q) => ti[h.time[q.i]]); x.code = cs[(cs.length - 1) >> 1]; x.mm = Mix.median(ps.map((q) => q[1]));
+          const row = (v) => ps.map((q) => ks.map((k) => g(mh, v, q[0], k))), r = Mix.rain(row('precipitation'), row('weather_code'), x.mm, !!WET[kindOf(x.code)]); x.hs.forEach((q, j) => { if (ks[j] == null || r.code[j] == null) return; q.code = r.code[j]; q.mm = r.mm[j]; });
+        }
         const ts = []; for (const q of x.hs) {
-          const k = ti[h.time[q.i]]; if (k == null) continue; if (x.rep) { const c = g(mh, 'weather_code', x.rep, k), r = g(mh, 'precipitation', x.rep, k); if (c != null) q.code = c; if (r != null) q.mm = r; }
-          const ws = Mix.SIMPLE.map((m) => g(mh, 'wind_speed_10m', m, k)).filter((v) => v != null); if (ws.length > 1) q.wind = mean(ws);
-          let t = null; if (learned) { const v = {}; for (const m of Mix.POOL) v[m] = g(mh, 'temperature_2m', m, k); t = Mix.temp(learned.leads, v, new Date(q.t).getUTCHours(), (q.t - t0) / 864e5, learned.part); } else if (x.i > 1) { const v = Mix.SIMPLE.map((m) => g(mh, 'temperature_2m', m, k)).filter((c) => c != null); if (v.length > 1) t = mean(v); }
+          const k = ti[h.time[q.i]]; if (k == null) continue;
+          const ws = Mix.SIMPLE.map((m) => g(mh, 'wind_speed_10m', m, k)).filter((v) => v != null); if (all && ws.length > 1) q.wind = mean(ws);
+          let t = null; if (learned) { const v = {}; for (const m of Mix.POOL) v[m] = g(mh, 'temperature_2m', m, k); t = Mix.temp(learned.leads, v, new Date(q.t).getUTCHours(), (q.t - t0) / 864e5, learned.part); } else if (x.i > 1 || !fine) { const v = Mix.SIMPLE.map((m) => g(mh, 'temperature_2m', m, k)).filter((c) => c != null); if (v.length > 1) t = mean(v); }
           ts.push(t);
         }
-        if (ts.length === x.hs.length && ts.length > 20 && ts.every((t) => t != null)) { x.hs.forEach((q, j) => { q.temp = ts[j]; }); x.hi = Math.max(...ts); x.lo = Math.min(...ts); x.mixed = true; }
+        if (ts.length === x.hs.length && ts.length > 20 && ts.every((t) => t != null)) { x.hs.forEach((q, j) => { q.shift = ts[j] - q.temp; if (q.feels != null) q.feels += q.shift; q.temp = ts[j]; }); x.hi = Math.max(...ts); x.lo = Math.min(...ts); x.mixed = true; }
       }
     }
     spread(days, ens, want === 'mix' ? learned : null, want === 'mix');
     const today = dayKey(t0, tz); days = days.filter((x) => x.key >= today && x.hi != null && x.lo != null);
     for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; } for (const x of days) x.kind = kindOf(x.code);
     const cur = d.current, fresh = t0 - toMs(cur.time, off) < 50 * 6e4; let hi = hours.findIndex((x) => x.t > t0) - 1; if (hi < 0) hi = 0; const hr = hours[hi] || hours[0];
-    const c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m : hr.temp, feels: cur.apparent_temperature, code: cur.weather_code, kind: kindOf(cur.weather_code, cur.cloud_cover), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);
+    const nx = hours[hi + 1] || hr, sh = (hr.shift || 0) + ((nx.shift || 0) - (hr.shift || 0)) * Math.min(1, Math.max(0, (t0 - hr.t) / H)); // now: measured nearby and calculated, moved by what the mix knows better
+    const c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m + sh : hr.temp, feels: cur.apparent_temperature + sh, code: cur.weather_code, kind: kindOf(cur.weather_code, cur.cloud_cover), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);
     c.dew = hr.dew; c.vis = hr.vis; c.uv = hr.uv; c.depth = hr.depth || 0;
     return { p, tz, off, at: main.at, stale: main.stale, hours, days, hi, cur: c, main };
   }

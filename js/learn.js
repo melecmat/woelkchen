@@ -32,8 +32,8 @@
 
   /* ---------- what the models had said, for the spot where the measurements come from ---------- */
   async function said(at, v, from, to, leads) {
-    const r = await W.getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${at.lat.toFixed(4)}&longitude=${at.lon.toFixed(4)}&timezone=GMT&hourly=${v},${leads.map((l) => `${v}_previous_day${l}`).join()}&models=${IDS.map(api).join()}&start_date=${iso(from)}&end_date=${iso(to - DAY)}`, 60000); const h = r.hourly, fc = {};
-    for (const id of IDS) { const o = {}; for (const l of leads) { const a = h[`${v}_previous_day${l}_${api(id)}`]; if (a && a.some((x) => x != null)) o[l] = a; } if (Object.keys(o).length) fc[id] = o; } return { fc, later: h[`${v}_best_match`] };
+    const r = await W.getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${at.lat.toFixed(4)}&longitude=${at.lon.toFixed(4)}&timezone=GMT&hourly=${v},${leads.filter((l) => l).map((l) => `${v}_previous_day${l}`).join()}&models=${IDS.map(api).join()}&start_date=${iso(from)}&end_date=${iso(to - DAY)}`, 60000); const h = r.hourly, fc = {};
+    for (const id of IDS) { const o = {}; for (const l of leads) { const a = h[l ? `${v}_previous_day${l}_${api(id)}` : `${v}_${api(id)}`]; if (a && a.some((x) => x != null)) o[l] = a; } if (Object.keys(o).length) fc[id] = o; } return { fc, later: h[`${v}_best_match`] };
   }
   const today = () => Math.floor(now() / DAY) * DAY;
   const ref = (s) => (s && s.name ? T('scoreObs', { s: title(s.name), d: num(s.km, s.km < 10 ? 1 : 0) }) : T('scoreAna')); const title = (s) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s/-])(\S)/g, (m, a, b) => a + b.toUpperCase()) : s);
@@ -43,7 +43,7 @@
   const table = (p) => { const t = peek('l:' + pk(p)); return t && now() - t.at < 10 * DAY ? t : null; };
   async function learn(p, elev) {
     const key = pk(p), old = peek('l:' + key); if (old && now() - old.at < 20 * 36e5 && (old.st || old.cc || !p.cc)) return old; // again once the country is known: then there may be a station if (busy[key]) return busy[key];
-    return (busy[key] = (async () => { const to = today(), from = to - 31 * DAY, s = await station(p, from, to, elev), bad = oops, q = await said(s || p, 'temperature_2m', from, to, M.LEADS); const t = M.learn(q.fc, s ? s.v.temperature_2m : q.later, (to - from) / 36e5); if (!t) throw new Error('too little'); return keep(p, t, s, bad); })().finally(() => { delete busy[key]; }));
+    return (busy[key] = (async () => { const to = today(), from = to - 31 * DAY, s = await station(p, from, to, elev), bad = oops, q = await said(s || p, 'temperature_2m', from, to, s ? M.LEADS : M.SHOWN); const t = M.learn(q.fc, s ? s.v.temperature_2m : q.later, (to - from) / 36e5); if (!t) throw new Error('too little'); return keep(p, t, s, bad); })().finally(() => { delete busy[key]; }));
   }
   function keep(p, t, s, again) { const o = { at: now() - (again ? 18 * 36e5 : 0), leads: t, part: s && s.km > 15 ? 0.7 : 1, cc: p.cc || '', st: s ? { name: s.name, km: s.km } : null }; put('l:' + pk(p), o); if (N && N.saveMix) N.saveMix(pk(p), JSON.stringify(round(o))); return o; }
   const round = (o) => { const L = {}; for (const l in o.leads) { L[l] = {}; for (const m in o.leads[l]) L[l][m] = o.leads[l][m].map((x) => Math.round(x * 1e4) / 1e4); } return { at: o.at, part: o.part, leads: L }; };
@@ -51,7 +51,7 @@
   /* ---------- the last 30 days for the accuracy card; temperature needs 30 more for the mix to learn from ---------- */
   const seen = {};
   async function look(p, v, elev) {
-    const key = pk(p) + v; if (busy[pk(p)]) await busy[pk(p)].catch(() => {}); if (seen[key] && now() - seen[key].at < 6 * 36e5) return seen[key]; const to = today(), from = to - (v === 'temperature_2m' ? 68 : 30) * DAY; const s = await station(p, from, to, elev), q = await said(s || p, v, from, to, M.LEADS); const own = s && s.v[v] && full(s.v[v]);
+    const key = pk(p) + v; if (busy[pk(p)]) await busy[pk(p)].catch(() => {}); if (seen[key] && now() - seen[key].at < 6 * 36e5) return seen[key]; const to = today(), from = to - (v === 'temperature_2m' ? 68 : 30) * DAY; const s = await station(p, from, to, elev), q = await said(s || p, v, from, to, s && v === 'temperature_2m' ? M.LEADS : M.SHOWN); const own = s && s.v[v] && full(s.v[v]);
     const o = { at: now(), v, from, hours: (to - from) / 36e5, fc: q.fc, truth: own ? s.v[v] : q.later, st: own ? s : null, mix: {} }; if (v === 'temperature_2m' && !table(p)) { const t = M.learn(q.fc, o.truth, o.hours); if (t) keep(p, t, o.st); } seen[key] = o; return o;
   }
   function review(o, lead, days) {

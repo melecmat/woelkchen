@@ -43,7 +43,7 @@
     close: L('<path d="M6 6l12 12M18 6L6 18"/>'), back: L('<path d="M15 5l-7 7 7 7"/>'), down: L('<path d="M6 9.500l6 6 6-6"/>'),
     star: L('<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.500L4 9.7 9.6 9z"/>'),
     starOn: L('<path fill="currentColor" d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.500L4 9.7 9.6 9z"/>'),
-    play: L('<path fill="currentColor" d="M8 5.500v13l10.5-6.500z"/>'), pause: L('<path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/>'),
+    swap: L('<path d="M7 8h11l-3.200-3.200M17 16H6l3.200 3.200" stroke-width="2.2"/>'), play: L('<path fill="currentColor" d="M8 5.500v13l10.5-6.500z"/>'), pause: L('<path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/>'),
     check: L('<path d="M5 12.500l4.5 4.500L19 7.5"/>'), bell: L('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.5 1.500h-15z"/><path d="M10.5 21h3"/>'), umbrella: L('<path d="M3.5 12.500a8.5 8.5 0 0 1 17 0z"/><path d="M12 12.500V18a2 2 0 0 1-4 0M12 4V2.5"/>')
   };
 })(window);
