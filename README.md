@@ -6,7 +6,7 @@ the **unsigned** APK lands on the branch `android-apk`. It is signed elsewhere: 
 **The page** (`app/src/main/assets/app/js`)
 - `core.js` texts (en, de, cs), data, next two hours · `ui.js` forecast, search, settings, position · `models.js` comparison, "who was right", "how the mix works" · `radar.js` map
 - `mix.js` the Wölkchen mix (learns from 30 days) · `learn.js` measurements and past forecasts · `flow.js` how the rain moves · `rain.js` + `rainworker.js` radar pictures to amounts and to our own forecast, from RainViewer, from Europe's official radar (`opera.js`) or, without any radar, from satellites (LibreWXR)
-- `tour/` the Tour tab, a page of its own in a frame: `land.js` heights from Mapterhorn (AWS terrain tiles when that fails) and names for any area · `live.js` MET Norway, Open-Meteo and what stations just measured · `model.js` temperature, wind, rain and clouds at any height, no browser needed · `cloud.js` clouds in 3D · `app.js` picture, tours, panel. It talks to the app with `parent.onTour(…)` and `window.onHost(…)`, see `ui.js`
+- `tour/` the Tour tab, a page of its own in a frame: `land.js` heights from Mapterhorn (AWS terrain tiles when that fails) and names for any area · `live.js` MET Norway, Open-Meteo and what stations just measured · `seen.js` what the satellite sees · `model.js` temperature, wind, rain and clouds at any height, no browser needed · `cloud.js` clouds in 3D · `app.js` picture, tours, panel. It talks to the app with `parent.onTour(…)` and `window.onHost(…)`, see `ui.js`
 - `scene.js` animated landscape · `cloud.js` the cloud on its own layer, and what it does when tapped
 
 **The phone side** (`app/src/main/java`)
@@ -39,6 +39,9 @@ Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Cent
 **What the tests for 2.0 said** (December 2026)
 - Temperature at 101 Austrian stations, 12 days: Open-Meteo at the station's height 0.8° to 1.5° mean error, worst in narrow valleys. On free summits a part of the free air (soundings of the model) helps, in high valleys at the same height it hurts, so `land.js` measures how free a place stands.
 - Between the points that are asked the error grows from 1.3° to 1.6°, so a tour asks along its way. Measurements bring back 0.1° on a normal day and more than 1° on days with cold air in the valleys (Ötztal, 29 December: 2.3° to 1.2°, each station predicted without itself).
+- Amount of clouds, 12 days, 7 models against the cloud mask of EUMETSAT: on the Canaries every model saw too little (12 to 22 points of 100). Since 2.1 `seen.js` corrects amount and top with the satellite: error 29 to 20 points after 2 hours and to 25 after 24 hours on islands, inland 18 to 15 after 2 hours and nothing after 8. Five models instead of two miss less often by more than 50 points (21 % to 17 %).
+- Top of the clouds: where mountains look out, the satellite picture and the land give it to about 100 m; the height layer agrees within about 200 m, the humidity profile within about 200 m on average too.
+- At night the mask takes cold valleys for clouds. Without a cloud height at the same place it is ignored.
 - Bottom of the clouds against 26 airports: 76 % within 300 m on islands, 46 % in Central Europe, 37 % in Alpine valleys.
 
 Data: MET Norway (CC BY 4.0), Mapterhorn and Terrain Tiles on AWS, GeoSphere Austria, Lawinenwarndienst Tirol, MeteoSwiss, ČHMÚ, Aviation Weather Center, Waymarked Trails, EUMETSAT, NASA GIBS, Open-Meteo (CC BY 4.0, free for non-commercial use), Deutscher Wetterdienst, Bright Sky, EUMETNET OPERA (CC BY 4.0), LibreWXR (CC BY 4.0), RainViewer (personal use), Iowa Environmental Mesonet, OpenFreeMap / OpenMapTiles / OpenStreetMap.

@@ -90,7 +90,7 @@ final class Weather {
             c.setConnectTimeout(6000);
             c.setReadTimeout(url.contains("previous-runs") ? 40_000 : 10_000);
             c.setRequestProperty("Accept-Encoding", "gzip");
-            c.setRequestProperty("User-Agent", "Woelkchen/2.0 (Android; github.com/melecmat/woelkchen)");
+            c.setRequestProperty("User-Agent", "Woelkchen/2.1 (Android; github.com/melecmat/woelkchen)");
             int code = c.getResponseCode();
             if (code != 200) throw new IOException("HTTP " + code);
             InputStream in = c.getInputStream();
