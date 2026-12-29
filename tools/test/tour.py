@@ -59,7 +59,7 @@ async def main():
                 if i==0:
                     if await f.locator('#near [data-o]').count(): await f.locator('#near [data-o]').first.click(); await g.wait_for_timeout(15000); await g.screenshot(path=f'{O}/{k}_trail.png'); print(k,'WEG',await f.inner_text('#t1'),(await f.inner_text('#stats')).replace('\n',' '),flush=True)
                     await g.evaluate("__clip='Schau https://mapy.com/s/abcdef mal';Native.paste()"); await g.wait_for_timeout(500); print(k,'MAPY',await g.evaluate('window.__mapy'),flush=True)
-                    print(k,'ZURÜCK',await g.evaluate('onBack()'),await g.evaluate('onBack()'),await g.evaluate("document.body.dataset.tab"),flush=True)
+                    print(k,'IM HINTERGRUND',await f.evaluate("(()=>{const t=__tour;t.S.clouds=true;for(let i=0;i<30;i++)t.setTime(t.M.T0+i);return 'ok'})()") if await g.evaluate("(App.go('home'),document.body.dataset.tab)")=='home' else '?',flush=True); await g.evaluate("App.go('tour')"); await f.click('#pick'); await g.wait_for_timeout(500); print(k,'ZURÜCK',await g.evaluate('onBack()'),await g.evaluate('onBack()'),await g.evaluate("document.body.dataset.tab"),flush=True)
                 if i==2:
                     await f.click('#sheet [data-a=close]')
                     print(k,'TOURPUNKTE',await f.evaluate('JSON.stringify([__tour.wx.cells.map(c=>Math.round(c.z)),__tour.M.err,__tour.M.st.map(s=>[s.name,Math.round(s.z),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)])])'),flush=True)
