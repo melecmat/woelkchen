@@ -1,0 +1,42 @@
+
+## opening
+page: after 1.7 s
+Chrome/124
+forecast: after 2.2 s
+frame: after 1.6 s
+Tour shows weather: after 9.1 s
+everything there: after 0.0 s
+{"tour":null,"src":null,"pts":null,"stats":"","read":"","sky":"","obs":{"met":true,"om":true,"prof":true,"obs":5},"err":{"n":5,"raw":0.48518799674648827,"loo":0.3525675852666349}}
+[["Karlova Studánka",795,2.5,1.4],["Suchá Rudná, Hubertka",956,0.5,0.1],["Praděd",1490,-3.4,-3.3],["Malý Děd",1367,-2.9,-3.1],["Jelení studánka",1238,-1.8,-2.3]]
+pictures in 3 s while turning 6
+step in time takes ms 106
+
+## file
+Row: 0 _id=1000000018, _display_name=probe.gpx
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/gpx+xml flg=0x1 cmp=de.melec.woelkchen/.MainActivity }
+tour from the file: after 6.7 s
+everything there: after 0.0 s
+{"tour":"Teide Probe","src":"gpx","pts":44,"stats":"6,0 km 1.430 m hoch 0 m runter 5:30 h","read":"Am kältesten: 16:30, 3.577 m: 1°, gefühlt −2°, Wind 10 km/h","sky":"Start ohne tiefe Wolken, ab etwa 11:55 Uhr (2.300 m) in den Wolken, ab etwa 13:10 Uhr (2.600 m) über den Wolken. Es bleibt trocken.","obs":{"met":true,"om":true,"prof":true,"obs":2},"err":{"n":2,"raw":1.204829301236357,"loo":1.329104506940066}}
+
+## sheet_and_back
+nav hidden False
+sheet closed by back True tab tour
+then tab tour
+
+## restart
+forecast: after 6.3 s
+frame: after 0.5 s
+last tour back from the phone memory: after 1.1 s
+STEP FAILED restart WebSocketConnectionClosedException('Connection to remote host was lost.')
+
+## offline
+STEP FAILED offline RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## satellite
+STEP FAILED satellite RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## mapy
+STEP FAILED mapy RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+memory []
+crashes: []

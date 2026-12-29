@@ -1,0 +1,120 @@
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+I/EGL_emulation( 2268): Opening libGLESv2_emulation.so
+D/EGL_emulation( 3295): app_time_stats: avg=783.83ms min=436.21ms max=1131.45ms count=2
+D/nativeloader( 3936):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcrypto.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libmainlinecronet.121.0.6167.71.so:libservice-connectivity.so:libservice-thread-jni.so:libssl.so
+D/EGL_emulation( 3295): app_time_stats: avg=506.56ms min=303.08ms max=710.05ms count=2
+D/EGL_emulation( 3295): app_time_stats: avg=267.63ms min=90.75ms max=423.12ms count=4
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+I/EGL_emulation( 2268): Opening libGLESv1_CM_emulation.so
+I/EGL_emulation( 2268): Opening libGLESv2_emulation.so
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+I/cr_CronetUrlRequestContext( 1523): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@31c0b7c
+D/EGL_emulation( 3295): app_time_stats: avg=573.86ms min=73.90ms max=2248.50ms count=5
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at libcore.io.BlockGuardOs.stat(BlockGuardOs.java:419)
+D/StrictMode( 3538): 	at libcore.io.ForwardingOs.stat(ForwardingOs.java:846)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+D/StrictMode( 3538): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+D/StrictMode( 3538): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+D/nativeloader( 3538): Load libcurve25519.so using ns product-clns-8 from class loader (caller=/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!classes6.dex): dlopen failed: library "libcurve25519.so" not found
+D/nativeloader( 3538): Load /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.uncompressed.apk!/lib/x86_64/libcronet.126.0.6452.4.so using isolated ns clns-12 (caller=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.uncompressed.apk): ok
+I/EGL_emulation( 2268): Opening libGLESv1_CM_emulation.so
+I/EGL_emulation( 2268): Opening libGLESv2_emulation.so
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+I/cr_CronetUrlRequestContext( 3538): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@f226a07
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+D/EGL_emulation( 3295): app_time_stats: avg=580.73ms min=429.59ms max=731.87ms count=2
+I/cr_CronetUrlRequestContext( 3538): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e901693
+I/lowmemorykiller(  164): lmkd data connection established
+I/lowmemorykiller(  164): Using psi monitors for memory pressure detection
+I/lowmemorykiller(  164): Properties reinitilized
+I/lowmemorykiller( 4154): lmkd updated properties successfully
+I/lowmemorykiller(  164): lmkd data connection dropped
+I/lowmemorykiller(  164): closing lmkd data connection
+D/nativeloader( 4162): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:l
+I/chromium( 3295): [INFO:CONSOLE(10)] "tour airports HTTP 204", source: https://appassets.androidplatform.net/assets/app/tour/js/live.js (10)
+D/EGL_emulation( 3295): app_time_stats: avg=3555.97ms min=115.53ms max=6996.41ms count=2
+W/libc    ( 2268): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2268): Access denied finding property "service.adb.tls.port"
+D/EGL_emulation(  985): app_time_stats: avg=19900.71ms min=19900.71ms max=19900.71ms count=1
+D/EGL_emulation( 3295): app_time_stats: avg=3594.84ms min=3594.84ms max=3594.84ms count=1
+D/EGL_emulation( 3295): app_time_stats: avg=561.35ms min=124.51ms max=998.19ms count=2
+D/EGL_emulation( 3295): app_time_stats: avg=1168.31ms min=1168.31ms max=1168.31ms count=1
+D/EGL_emulation( 3295): app_time_stats: avg=2025.46ms min=2025.46ms max=2025.46ms count=1
+D/EGL_emulation( 3295): app_time_stats: avg=1092.18ms min=1092.18ms max=1092.18ms count=1
+D/AndroidRuntime( 4348): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 4348): Using default boot image
+I/AndroidRuntime( 4348): Leaving lock profiling enabled
+D/nativeloader( 4348): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnat
+D/AndroidRuntime( 4348): Calling main entry com.android.commands.content.Content
+I/lowmemorykiller(  164): lmkd data connection established
+I/lowmemorykiller(  164): Using psi monitors for memory pressure detection
+I/lowmemorykiller(  164): Properties reinitilized
+I/lowmemorykiller( 4365): lmkd updated properties successfully
+I/lowmemorykiller(  164): lmkd data connection dropped
+I/lowmemorykiller(  164): closing lmkd data connection
+D/AndroidRuntime( 4348): Shutting down VM
+D/AndroidRuntime( 4417): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 4417): Using default boot image
+I/AndroidRuntime( 4417): Leaving lock profiling enabled
+D/nativeloader( 4417): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnat
+D/AndroidRuntime( 4417): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 4417): Shutting down VM
+D/EGL_emulation(  985): app_time_stats: avg=14942.36ms min=14942.36ms max=14942.36ms count=1
+D/EGL_emulation( 3295): app_time_stats: avg=4470.37ms min=223.80ms max=8716.94ms count=2
+D/EGL_emulation( 3295): app_time_stats: avg=422.41ms min=100.46ms max=1482.84ms count=5
+D/EGL_emulation(  985): app_time_stats: avg=719.99ms min=9.67ms max=4113.11ms count=6
+I/cr_CronetUrlRequestContext( 1290): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@dd87771
+D/EGL_emulation( 3295): app_time_stats: avg=2808.73ms min=532.51ms max=5084.95ms count=2
+D/EGL_emulation(  985): app_time_stats: avg=10323.97ms min=10323.97ms max=10323.97ms count=1
+D/EGL_emulation(  985): app_time_stats: avg=9955.50ms min=9955.50ms max=9955.50ms count=1
+I/AndroidRuntime( 3376): VM exiting with result code 0, cleanup skipped.
+I/ActivityManager(  583): Killing 3376:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i0 (adj 0): isolated not needed
+D/nativeloader( 1599): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~r-3rvg_3Feo3snd7E1Kmxw==/com.google.android.webview-4ZK8SnHB1MCm8rrnX6_3PQ==/WebViewGoogle.apk): ok
+I/chromium( 1599): [1229/112102.663070:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+I/chromium( 1599): [1229/112102.663351:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+D/EGL_emulation( 1218): app_time_stats: avg=37343.46ms min=95.92ms max=74591.00ms count=2
+I/ActivityManager(  583): Start proc 4656:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+I/cr_WebViewApkApp( 4656): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+D/nativeloader( 4634): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~r-3rvg_3Feo3snd7E1Kmxw==/com.google.android.webview-4ZK8SnHB1MCm8rrnX6_3PQ==/WebViewGoogle.apk): ok
+E/chromium( 4634): [1229/112103.179605:ERROR:variations_seed_loader.cc(37)] Seed missing signature.
+I/chromium( 4634): [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+I/ActivityManager(  583): Start proc 4724:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {de.melec.woelkchen/org.chromium.content.app.SandboxedProcessService0:0}
+I/cr_WebViewApkApp( 4724): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+I/EGL_emulation( 4634): Opening libGLESv1_CM_emulation.so
+I/EGL_emulation( 4634): Opening libGLESv2_emulation.so
+D/EGL_emulation( 1218): app_time_stats: avg=197.42ms min=19.95ms max=648.74ms count=7
+W/chromium( 4724): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+W/chromium( 4724): [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+D/EGL_emulation( 1218): app_time_stats: avg=575.33ms min=265.64ms max=885.03ms count=2
+W/HWUI    ( 4634): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+I/chromium( 4724): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+D/EGL_emulation( 4634): app_time_stats: avg=3196.68ms min=18.26ms max=6375.11ms count=2
+D/EGL_emulation( 4634): app_time_stats: avg=315.72ms min=61.78ms max=516.03ms count=4
+D/EGL_emulation( 4634): app_time_stats: avg=356.80ms min=53.18ms max=961.24ms count=4
+D/ActivityManager(  583): freezing 4656 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0

@@ -1,0 +1,234 @@
+11:19:43
+Mem:           15700        6200        1735          48        8147        9499
+4862.58 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:19:49
+Mem:           15700        6253        1674          48        8155        9447
+4909.19 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:19:54
+Mem:           15700        6346        1566          48        8171        9354
+5017.01 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:19:59
+Mem:           15700        6442        1459          48        8182        9258
+5101.73 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:04
+Mem:           15700        6510        1354          48        8220        9190
+5174.44 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:09
+Mem:           15700        6586        1260          48        8237        9114
+5240.42 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:14
+Mem:           15700        6662        1142          48        8279        9038
+5311.65 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:19
+Mem:           15700        6671        1071          48        8341        9029
+5311.96 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:24
+Mem:           15700        6680        1056          48        8347        9020
+5311.97 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:29
+Mem:           15700        6693         862          48        8529        9007
+5332.04 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:34
+Mem:           15700        6686         810          48        8588        9014
+5332.04 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:39
+Mem:           15700        6684         809          48        8591        9016
+5335.95 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:44
+Mem:           15700        6681         807          48        8595        9018
+5336 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:49
+Mem:           15700        6709         775          48        8599        8990
+5345.9 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:54
+Mem:           15700        6697         785          48        8602        9003
+5351.89 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:20:59
+Mem:           15700        6688         793          48        8603        9012
+5351.89 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:04
+Mem:           15700        6677         798          48        8608        9022
+5351.88 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:09
+Mem:           15700        6681         708          48        8694        9019
+5354.52 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:14
+Mem:           15700        6383        1001          48        8699        9316
+5420.84 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:19
+Mem:           15700        6505         199         190        9521        9195
+5562.95 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:24
+Mem:           15700        6501         194         190        9531        9199
+5559.62 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:29
+Mem:           15700        6499         200         190        9526        9200
+5559.62 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:34
+Mem:           15700        6517         172         190        9536        9183
+5559.62 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:39
+Mem:           15700        6536         167         191        9524        9164
+5560.83 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:44
+Mem:           15700        6472         361         191        9394        9228
+5561.09 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:49
+Mem:           15700        6519         216         191        9491        9180
+5561.09 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:54
+Mem:           15700        6510         210         191        9506        9190
+5561.09 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:21:59
+Mem:           15700        6529         187         191        9510        9170
+5561.09 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+11:22:04
+Mem:           15700        1123       12112          48        2841       14577
+185.887 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:09
+Mem:           15700        1052       12183          48        2841       14648
+185.895 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:14
+Mem:           15700         985       12250          48        2841       14715
+186.316 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:19
+Mem:           15700         963       12273          48        2841       14737
+186.324 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:24
+Mem:           15700         958       12277          48        2841       14742
+186.383 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:29
+Mem:           15700         954       12281          48        2841       14745
+186.398 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:34
+Mem:           15700         956       12280          48        2841       14744
+186.445 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:39
+Mem:           15700         954       12281          48        2841       14745
+186.461 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:44
+Mem:           15700         953       12282          48        2841       14746
+186.508 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:49
+Mem:           15700         953       12282          48        2841       14746
+186.527 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:54
+Mem:           15700         954       12281          48        2841       14746
+186.586 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:22:59
+Mem:           15700         953       12282          48        2841       14747
+186.59 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:04
+Mem:           15700         953       12282          48        2841       14747
+186.648 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:09
+Mem:           15700         955       12280          48        2841       14745
+186.652 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:14
+Mem:           15700         955       12280          48        2841       14744
+186.789 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:19
+Mem:           15700         955       12280          48        2841       14745
+186.785 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:24
+Mem:           15700         956       12279          48        2841       14744
+186.84 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:29
+Mem:           15700         956       12279          48        2841       14744
+186.859 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:34
+Mem:           15700         956       12279          48        2841       14744
+186.91 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:39
+Mem:           15700         956       12279          48        2841       14744
+186.922 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:44
+Mem:           15700         956       12279          48        2841       14744
+186.973 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:49
+Mem:           15700         957       12278          48        2841       14743
+186.984 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:23:54
+Mem:           15700         957       12278          48        2841       14743
+187.035 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:00
+Mem:           15700         957       12278          48        2841       14742
+187.047 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:05
+Mem:           15700         956       12279          48        2841       14744
+187.098 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:10
+Mem:           15700         956       12279          48        2841       14743
+187.145 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:15
+Mem:           15700         958       12277          48        2841       14742
+187.285 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:20
+Mem:           15700         957       12278          48        2841       14743
+187.277 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:25
+Mem:           15700         958       12277          48        2841       14741
+187.34 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:30
+Mem:           15700         959       12276          48        2841       14741
+187.395 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:35
+Mem:           15700         959       12276          48        2841       14741
+187.402 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:40
+Mem:           15700         967       12268          48        2842       14733
+187.465 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:45
+Mem:           15700         967       12268          48        2842       14733
+187.473 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:50
+Mem:           15700         967       12268          48        2842       14733
+187.527 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:24:55
+Mem:           15700         966       12269          48        2842       14734
+187.543 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:00
+Mem:           15700         966       12269          48        2842       14733
+187.59 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:05
+Mem:           15700         965       12270          48        2842       14735
+187.605 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:10
+Mem:           15700         965       12269          48        2842       14734
+187.676 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:15
+Mem:           15700         965       12269          48        2842       14734
+187.746 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:20
+Mem:           15700         966       12269          48        2842       14734
+187.801 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:25
+Mem:           15700         967       12268          48        2842       14733
+187.809 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:30
+Mem:           15700         965       12269          48        2842       14734
+187.871 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:35
+Mem:           15700         964       12271          48        2842       14735
+187.871 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:40
+Mem:           15700         965       12270          48        2842       14734
+187.965 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:45
+Mem:           15700         965       12270          48        2842       14735
+187.961 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:50
+Mem:           15700         966       12269          48        2842       14734
+188.023 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:25:55
+Mem:           15700         968       12267          48        2842       14732
+188.031 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:26:00
+Mem:           15700         967       12268          48        2842       14732
+188.086 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:26:05
+Mem:           15700         968       12267          48        2842       14732
+188.102 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
+11:26:10
+Mem:           15700         968       12267          48        2842       14732
+188.16 MB /home/runner/actions-runner/extracted/bin/Runner.Worker
