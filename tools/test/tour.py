@@ -53,6 +53,18 @@ async def main():
                     if await f.locator('#near [data-o]').count(): await f.locator('#near [data-o]').first.click(); await g.wait_for_timeout(15000); await g.screenshot(path=f'{O}/{k}_trail.png'); print(k,'WEG',await f.inner_text('#t1'),(await f.inner_text('#stats')).replace('\n',' '),flush=True)
                     await g.evaluate("__clip='Schau https://mapy.com/s/abcdef mal';Native.paste()"); await g.wait_for_timeout(500); print(k,'MAPY',await g.evaluate('window.__mapy'),flush=True)
                     print(k,'ZURÜCK',await g.evaluate('onBack()'),await g.evaluate('onBack()'),await g.evaluate("document.body.dataset.tab"),flush=True)
+                if i==2:
+                    await f.click('#sheet [data-a=close]')
+                    await f.click('#bO'); await g.wait_for_timeout(900); await g.screenshot(path=f'{O}/{k}_obs.png'); await f.click('#bO')
+                    for l in 'WR': await f.click(f'#layers [data-l={l}]'); await g.wait_for_timeout(900); await g.screenshot(path=f'{O}/{k}_{l}.png')
+                    await f.click('#layers [data-l=T]'); await f.click('#pick'); await f.click('#sheet [data-r=""]'); await f.wait_for_function('__tour.M&&!__tour.R&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500)
+                    await f.click('#pick'); await f.click('#sheet [data-a=draw]'); await g.wait_for_timeout(600); print(k,'NAV VERDECKT',await g.evaluate("document.body.classList.contains('covered')"),flush=True)
+                    for x,y in((150,420),(190,380),(240,400)): await g.mouse.click(x,y); await g.wait_for_timeout(300)
+                    await g.screenshot(path=f'{O}/{k}_draw.png'); print(k,'ZEICHNEN',await f.inner_text('#dT'),flush=True); await f.fill('#dN','Gezeichnet'); await f.click('#dD'); await f.wait_for_function('__tour.R&&__tour.R.q&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500); await g.screenshot(path=f'{O}/{k}_drawn.png'); print(k,'GEZEICHNET',(await f.inner_text('#stats')).replace('\n',' '),flush=True)
+                    await g.mouse.click(120,240); await g.wait_for_timeout(500); await g.screenshot(path=f'{O}/{k}_pin.png')
+                    r=await loop.run_in_executor(None,net,'https://hiking.waymarkedtrails.org/api/v1/details/relation/'+str(await f.evaluate("__tour.nearby().then(q=>q[0].id)"))); j=json.loads(r['body']); print(k,'AUFBAU',json.dumps({a:(b if not isinstance(b,(dict,list)) else '…') for a,b in j.items()})[:500]); 
+                    def shape(x,d=0): return {a:shape(b,d+1) for a,b in x.items()} if isinstance(x,dict) and d<7 else ([len(x),shape(x[0],d+1)] if isinstance(x,list) and x and d<7 else type(x).__name__)
+                    print(k,'ROUTE-BAUM',json.dumps(shape(j.get('route',{})))[:900],flush=True)
                 if i==1:
                     await g.evaluate("document.body.dataset.theme='night';Tour.state()"); await f.click('#layers [data-l=W]') if await f.locator('#sheet').is_hidden() else await f.click('#sheet [data-a=close]'); await g.wait_for_timeout(1200); await g.screenshot(path=f'{O}/{k}_night.png')
             except Exception as e: lines.append('TOUR '+str(e)[:300]); await g.screenshot(path=f'{O}/{k}_bad.png')
