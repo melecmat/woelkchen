@@ -24,8 +24,10 @@
       const dd = (n) => { const arr = k(src.daily, n); return arr ? (m.ens ? align(src.daily.time, arr, y.time) : arr) : y.time.map(() => null); };
       ms[m.id] = { m, H, hi: dd('temperature_2m_max'), lo: dd('temperature_2m_min'), mm: dd('precipitation_sum'), code: m.ens ? y.time.map(() => null) : dd('weather_code') };
     }
-    return { p, at: a.at, tz: a.d.timezone, off, t, days: y.time, ms };
+    return { p, at: a.at, tz: a.d.timezone, off, t, iso: h.time, days: y.time, ms };
   }
+  // the day's symbol by the same rule as in the forecast: from the hours of this model
+  function symbol(x, i) { const c = x.H.cloud_cover, r = x.H.precipitation, hs = []; D.iso.forEach((t, k) => { if (!t.startsWith(D.days[i]) || !c || c[k] == null) return; const hr = +t.slice(11, 13), mm = (r && r[k]) || 0; hs.push({ hr, mm, cloud: c[k], night: hr < 8 || hr > 17, kind: mm >= 0.1 ? 'rain' : 'cloudy' }); }); return root.Mix.day(hs, kindOf(x.code[i] != null ? x.code[i] : x.mm[i] >= 1 ? 61 : 2), i - Math.max(0, D.days.indexOf(dayKey(now(), D.tz)))); }
   const align = (ta, a, tb) => { const i = {}; ta.forEach((x, k) => { i[x] = k; }); return tb.map((x) => (i[x] == null ? null : a[i[x]])); };
 
   function render() {
@@ -75,7 +77,7 @@
   function table(n) {
     const today = dayKey(now(), D.tz), from = Math.max(0, D.days.indexOf(today)); const idx = []; for (let i = from; i < n; i++) if (Object.values(D.ms).filter((x) => x.hi[i] != null).length >= 2) idx.push(i); const A = Object.values(D.ms);
     const head = idx.map((i) => { const h = A.map((x) => x.hi[i]).filter((v) => v != null), r = A.map((x) => x.mm[i]).filter((v) => v != null); const sp = Math.max(...h) - Math.min(...h); const t = W.keyDate(D.days[i]); return `<th scope="col">${i === from ? T('today') : fmt(t, 'UTC', { weekday: 'short' }).replace('.', '')}<small>${fmt(t, 'UTC', { day: 'numeric', month: 'numeric' })}</small><small>±${num(sp / 2, 1)}°</small><small style="color:var(--wetText)">${T('rainw')} ${r.filter((v) => v >= 1).length}/${r.length}</small></th>`; }).join('');
-    const rows = A.map((x) => `<tr><th scope="row">${esc(x.m.name)}<small>${esc(x.m.res)}</small></th>${idx.map((i) => (x.hi[i] == null ? '<td class="soft">–</td>' : `<td>${icon(kindOf(x.code[i] != null ? x.code[i] : x.mm[i] >= 1 ? 61 : 2), false)}<b class="num">${deg(x.hi[i])}</b> <span class="num">${deg(x.lo[i])}</span><em class="num">${x.mm[i] >= 0.1 ? num(x.mm[i], x.mm[i] < 10 ? 1 : 0) + ' mm' : ''}</em></td>`)).join('')}</tr>`).join('');
+    const rows = A.map((x) => `<tr><th scope="row">${esc(x.m.name)}<small>${esc(x.m.res)}</small></th>${idx.map((i) => (x.hi[i] == null ? '<td class="soft">–</td>' : `<td>${icon(symbol(x, i), false)}<b class="num">${deg(x.hi[i])}</b> <span class="num">${deg(x.lo[i])}</span><em class="num">${x.mm[i] >= 0.1 ? num(x.mm[i], x.mm[i] < 10 ? 1 : 0) + ' mm' : ''}</em></td>`)).join('')}</tr>`).join('');
     return `<table class="mtab"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 

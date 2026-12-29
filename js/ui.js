@@ -19,34 +19,43 @@
   const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
   const pct = (a, q) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); if (s.length < 8) return null; const k = (s.length - 1) * q, f = Math.floor(k); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (k - f); };
 
-  function build(p, main, mods, ens, learned) {
+  /* What the satellite saw moves the calculated clouds: in the hours before to what was really there, after that less and less.
+     Thin high clouds stay with the models, because the sun shines through them. */
+  const cloudAt = (hs, t) => { const i = Math.floor((t - hs[0].t) / H), a = hs[i], b = hs[i + 1] || a; return !a || a.cloud == null || b.cloud == null ? null : a.cloud + (b.cloud - a.cloud) * ((t - a.t) / H); };
+  function bend(hs, seen, p) {
+    const at = [], by = []; for (const s of seen || []) { const m = cloudAt(hs, s.t); if (m == null) continue; const d = s.c * 100 - m; at.push(s.t / H); by.push(d > 0 ? d * (s.low < 0 ? 0.5 : s.low) : d); } if (!at.length) return;
+    const isle = Seen.isle(p.lat, p.lon); for (const x of hs) if (x.cloud != null) x.cloud = Math.max(0, Math.min(100, x.cloud + Seen.share(at, x.t / H, isle).reduce((s, [i, f]) => s + f * by[i], 0)));
+  }
+
+  function build(p, main, mods, ens, learned, seen) {
     const d = main.d, off = d.utc_offset_seconds, tz = d.timezone, h = d.hourly, y = d.daily, t0 = now();
     const hours = h.time.map((t, i) => ({ i, t: toMs(t, off), temp: h.temperature_2m[i], feels: h.apparent_temperature[i], prob: h.precipitation_probability[i], mm: h.precipitation[i], snow: h.snowfall[i], code: h.weather_code[i], cloud: h.cloud_cover[i], wind: h.wind_speed_10m[i], gust: h.wind_gusts_10m[i], dir: h.wind_direction_10m[i], hum: h.relative_humidity_2m[i], dew: h.dew_point_2m[i], uv: h.uv_index[i], vis: h.visibility[i], night: !h.is_day[i], pres: h.pressure_msl[i], depth: h.snow_depth && h.snow_depth[i] }));
     let days = y.time.map((t, i) => ({ i, key: t, t: toMs(t, off) + 12 * H, start: toMs(t, off), hi: y.temperature_2m_max[i], lo: y.temperature_2m_min[i], mm: y.precipitation_sum[i], snow: y.snowfall_sum[i], prob: y.precipitation_probability_max[i], code: y.weather_code[i], rise: y.sunrise[i] && toMs(y.sunrise[i], off), set: y.sunset[i] && toMs(y.sunset[i], off), uv: y.uv_index_max[i], gust: y.wind_gusts_10m_max[i], wind: y.wind_speed_10m_max[i], sun: y.sunshine_duration[i], moon: y.moon_phase ? y.moon_phase[i] : null }));
+    const key0 = dayKey(t0, tz), first = Math.max(0, days.findIndex((x) => x.key >= key0)), byKey = {}; days.forEach((x) => { x.i -= first; byKey[x.key] = x; x.hs = []; }); /* i: days ahead, yesterday is -1 */ hours.forEach((x) => { const s = h.time[x.i], d = byKey[s.slice(0, 10)]; x.hr = +s.slice(11, 13); if (d) d.hs.push(x); });
     const want = prefs.model;
     if (mods && want !== 'best') {
       const mh = mods.d.hourly, md = mods.d.daily; const ti = {}; mh.time.forEach((t, i) => { ti[t] = i; }); const di = {}; md.time.forEach((t, i) => { di[t] = i; });
       const g = (o, k, m, i) => { const a = o[k + '_' + W.model(m).api]; return a && i != null ? a[i] : null; };
-      const byKey = {}; days.forEach((x) => { byKey[x.key] = x; x.hs = []; }); hours.forEach((x) => { const d = byKey[h.time[x.i].slice(0, 10)]; if (d) d.hs.push(x); });
       for (const x of days) {
         const i = di[x.key]; if (i == null) continue;
         if (want === 'mix') { blend(x, i); continue; }
         const a = g(md, 'temperature_2m_max', want, i), b = g(md, 'temperature_2m_min', want, i), c = g(md, 'weather_code', want, i), r = g(md, 'precipitation_sum', want, i);
         if (a != null && b != null) { x.hi = a; x.lo = b; x.src = want; } if (c != null) x.code = c; if (r != null) x.mm = r;
-        for (const q of x.hs) { const k = ti[h.time[q.i]]; if (k == null) continue; const a1 = g(mh, 'temperature_2m', want, k), c1 = g(mh, 'weather_code', want, k), r1 = g(mh, 'precipitation', want, k), w1 = g(mh, 'wind_speed_10m', want, k); if (a1 != null) q.temp = a1; if (c1 != null) q.code = c1; if (r1 != null) q.mm = r1; if (w1 != null) q.wind = w1; }
+        for (const q of x.hs) { const k = ti[h.time[q.i]]; if (k == null) continue; const a1 = g(mh, 'temperature_2m', want, k), c1 = g(mh, 'weather_code', want, k), r1 = g(mh, 'precipitation', want, k), w1 = g(mh, 'wind_speed_10m', want, k), s1 = g(mh, 'cloud_cover', want, k); if (s1 != null) q.cloud = s1; if (a1 != null) q.temp = a1; if (c1 != null) q.code = c1; if (r1 != null) q.mm = r1; if (w1 != null) q.wind = w1; }
       }
+      if (want === 'mix') { const pr = Mix.chance(Mix.POOL.map((m) => hours.map((x) => { const k = ti[h.time[x.i]]; return k == null ? null : g(mh, 'precipitation', m, k); })), hours.map((x) => x.prob)); hours.forEach((x, i) => { x.prob = pr[i]; }); for (const x of days) { const v = x.hs.map((q) => q.prob).filter((q) => q != null), i = di[x.key]; x.prob = Mix.dayChance(i == null ? [] : Mix.POOL.map((m) => g(md, 'precipitation_sum', m, i)), v.length ? Math.max(...v) : x.prob, x.i); } }
       /* One day of the mix. The same rules are in Weather.java: temperature as learned (or the plain mean), rain from the middle of all models.
-         Where the default has a fine local model (Mix.local), it keeps today's rain, and without anything learned also the temperature until tomorrow. */
+         Where the default has a fine local model (Mix.local), it keeps today's wind, and without anything learned also the temperature until tomorrow. */
       function blend(x, i) {
         const fine = Mix.local(p.lat, p.lon), all = x.i > 0 || !fine;
         const ps = Mix.POOL.map((m) => [m, g(md, 'precipitation_sum', m, i), g(md, 'weather_code', m, i)]).filter((q) => q[1] != null && q[2] != null); x.n = ps.length;
-        if (all && ps.length > 2) {
+        if (ps.length > 2) {
           const cs = ps.map((q) => q[2]).sort((a, b) => a - b), ks = x.hs.map((q) => ti[h.time[q.i]]); x.code = cs[(cs.length - 1) >> 1]; x.mm = Mix.median(ps.map((q) => q[1]));
           const row = (v) => ps.map((q) => ks.map((k) => g(mh, v, q[0], k))), r = Mix.rain(row('precipitation'), row('weather_code'), x.mm, !!WET[kindOf(x.code)]); x.hs.forEach((q, j) => { if (ks[j] == null || r.code[j] == null) return; q.code = r.code[j]; q.mm = r.mm[j]; });
         }
         const ts = []; for (const q of x.hs) {
           const k = ti[h.time[q.i]]; if (k == null) continue;
-          const ws = Mix.SIMPLE.map((m) => g(mh, 'wind_speed_10m', m, k)).filter((v) => v != null); if (all && ws.length > 1) q.wind = mean(ws);
+          const ws = Mix.SIMPLE.map((m) => g(mh, 'wind_speed_10m', m, k)).filter((v) => v != null); if (all && ws.length > 1) q.wind = mean(ws); const sky = Mix.POOL.map((m) => g(mh, 'cloud_cover', m, k)).filter((v) => v != null); if (sky.length > 1) q.cloud = mean(sky);
           let t = null; if (learned) { const v = {}; for (const m of Mix.POOL) v[m] = g(mh, 'temperature_2m', m, k); t = Mix.temp(learned.leads, v, new Date(q.t).getUTCHours(), (q.t - t0) / 864e5, learned.part); } else if (x.i > 1 || !fine) { const v = Mix.SIMPLE.map((m) => g(mh, 'temperature_2m', m, k)).filter((c) => c != null); if (v.length > 1) t = mean(v); }
           ts.push(t);
         }
@@ -54,12 +63,14 @@
       }
     }
     spread(days, ens, want === 'mix' ? learned : null, want === 'mix');
-    const today = dayKey(t0, tz); days = days.filter((x) => x.key >= today && x.hi != null && x.lo != null);
-    for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; } for (const x of days) x.kind = kindOf(x.code);
+    days = days.filter((x) => x.i >= 0 && x.hi != null && x.lo != null); bend(hours, seen, p);
+    for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; if (WET[x.kind] && x.kind !== 'thunder' && !(x.mm >= 0.05) && x.cloud != null) x.kind = Mix.sky(x.cloud); if (x.gust != null && x.wind != null) x.gust = Math.max(x.gust, x.wind * 1.25); /* mean and gusts may come from different models */ }
+    for (const d of days) { const w = !!WET[kindOf(d.code)], m = Math.max(0, ...d.hs.map((x) => x.prob || 0)); for (const x of d.hs) if (WET[x.kind] && x.t > t0 - H && x.cloud != null && !Mix.drops(x.prob, m, w)) x.kind = Mix.sky(x.cloud); }
+    for (const x of days) { x.kind = Mix.day(x.hs, kindOf(x.code), x.i); x.gust = Math.max(x.gust || 0, ...x.hs.map((q) => q.gust || 0)); x.wind = Math.max(0, ...x.hs.map((q) => q.wind || 0)) || x.wind; }
     const cur = d.current, fresh = t0 - toMs(cur.time, off) < 50 * 6e4; let hi = hours.findIndex((x) => x.t > t0) - 1; if (hi < 0) hi = 0; const hr = hours[hi] || hours[0];
     const nx = hours[hi + 1] || hr, sh = (hr.shift || 0) + ((nx.shift || 0) - (hr.shift || 0)) * Math.min(1, Math.max(0, (t0 - hr.t) / H)); // now: measured nearby and calculated, moved by what the mix knows better
-    const c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m + sh : hr.temp, feels: cur.apparent_temperature + sh, code: cur.weather_code, kind: kindOf(cur.weather_code, cur.cloud_cover), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);
-    c.dew = hr.dew; c.vis = hr.vis; c.uv = hr.uv; c.depth = hr.depth || 0;
+    const sky = cloudAt(hours, t0), c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m + sh : hr.temp, feels: cur.apparent_temperature + sh, code: cur.weather_code, kind: kindOf(cur.weather_code, sky), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);
+    if (c.kind === 'clear') c.code = sky == null || sky < 15 ? 0 : 1; c.dew = hr.dew; c.vis = hr.vis; c.uv = hr.uv; c.depth = hr.depth || 0;
     return { p, tz, off, at: main.at, stale: main.stale, hours, days, hi, cur: c, main };
   }
 
@@ -116,9 +127,9 @@
     const r = F.rain, nc = F.nc; if (!r) return ''; const snow = F.cur.temp <= 1 || F.kind === 'snow'; const lvl = r.level ? T(r.level) : '';
     const what = snow ? T('snow') : r.level === 'strong' ? T('heavy') : T('rain'); const mins = (t) => Math.max(1, Math.round((t - now()) / 6e4 / 5) * 5);
     let a, b = ''; if (r.state === 'dry') {
-      const nx = F.hours.find((x) => x.t > now() + 2 * H && WET[x.kind] && x.mm >= 0.1 && (x.prob == null || x.prob >= 30)), far = nx ? (nx.t - now()) / 864e5 : 99;
+      const nx = F.hours.find((x) => x.t > now() + 2 * H && WET[x.kind] && x.mm >= 0.05), far = nx ? (nx.t - now()) / 864e5 : 99;
       if (far > 7) { a = T('drySight'); b = T('drySub', { n: nd(Math.min(7, F.days.length)) }); }
-      else { const k = dayKey(nx.t, F.tz), same = k === F.days[0].key; a = T('dryTill', { t: same ? hm(nx.t, F.tz) : F.days[1] && k === F.days[1].key ? T('tomorrow').toLowerCase() + ' ' + hm(nx.t, F.tz) : far < 3 ? fmt(nx.t, F.tz, { weekday: 'short' }).replace('.', '') + ' ' + hm(nx.t, F.tz) : fmt(nx.t, F.tz, { weekday: 'long' }) }); const d = F.days.find((x) => x.key === k), p = Math.max(nx.prob || 0, far < 3 ? 0 : (d && d.prob) || 0); b = T('thenWet', { w: W.lang() === 'de' ? T(nx.kind) : T(nx.kind).toLowerCase() }) + (p ? ', ' + T('chance', { p }) : ''); }
+      else { const k = dayKey(nx.t, F.tz), same = k === F.days[0].key; a = T('dryTill', { t: same ? hm(nx.t, F.tz) : F.days[1] && k === F.days[1].key ? T('tomorrow').toLowerCase() + ' ' + hm(nx.t, F.tz) : far < 3 ? fmt(nx.t, F.tz, { weekday: 'short' }).replace('.', '') + ' ' + hm(nx.t, F.tz) : fmt(nx.t, F.tz, { weekday: 'long' }) }); const d = F.days.find((x) => x.key === k), p = Math.max(nx.prob || 0, far < 3 ? 0 : (d && d.prob) || 0); b = T(p && p < 30 ? 'thenMaybe' : 'thenWet', { w: W.lang() === 'de' ? T(nx.kind) : T(nx.kind).toLowerCase() }) + (p ? ', ' + T('chance', { p }) : ''); }
     }
     else if (r.state === 'soon') { a = T('rainIn', { w: what, m: mins(r.at) }); b = lvl + (r.until ? ', ' + T('rainUntil', { t: hm(r.until, F.tz) }) : ''); }
     else if (r.state === 'stops') { a = T('rainStops', { w: what, m: mins(r.at) }); b = lvl; } else { a = T('rainNow', { w: what }); b = lvl; }
@@ -133,34 +144,43 @@
     return `<div class="ncbars"><svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('next2')}"><path d="M0 ${base + .5}H${W0}" stroke="var(--line)"/>${o}${lab}<text x="${W0}" y="9" text-anchor="end">max ${num(Math.max(...s.map((x) => x.mm)), 1)} mm/h</text></svg></div>`;
   }
 
+  /* Wind by the strength of its gusts: calm hours stay grey, from 40 km/h on it gets noticeable. The German weather service warns from 50, 65 (storm) and 90 km/h (heavy storm). */
+  const gale = (g) => (g >= 90 ? 4 : g >= 65 ? 3 : g >= 50 ? 2 : g >= 40 ? 1 : 0), GC = ['var(--whisk)', 'var(--s3)', 'var(--warm)', 'var(--s8)', 'var(--r7)'];
+  const windBar = (x, y, w, top, v, g) => { const q = (k) => Math.max(2, Math.min(k, 90) / 90 * top), a = q(Math.max(g || 0, v || 0)), b = Math.min(a, q(v || 0)), c = GC[gale(g || 0)], r = Math.min(5, a / 2); return `<rect x="${x - w / 2}" y="${(y - a).toFixed(1)}" width="${w}" height="${a.toFixed(1)}" rx="${r.toFixed(1)}" fill="${c}" opacity=".42"/><rect x="${x - w / 2}" y="${(y - b).toFixed(1)}" width="${w}" height="${b.toFixed(1)}" rx="${Math.min(5, b / 2).toFixed(1)}" fill="${c}"/>`; };
+  const CW = 54, BACK = 24, cap = (t) => t[0].toUpperCase() + t.slice(1);
+
   function hourly() {
-    const hs = F.hours.slice(F.hi, F.hi + 49), cw = 54, W0 = hs.length * cw, H0 = 222; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
+    const n0 = Math.min(BACK, F.hi), hs = F.hours.slice(F.hi - n0, F.hi + 49), cw = CW, W0 = hs.length * cw, H0 = 294, P0 = n0 * cw; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
     const mx = Math.max(2, ...hs.map((x) => x.mm || 0)); let s = '', pts = hs.map((x, i) => [X(i), Y(x.temp)]);
-    let path = `M${pts[0]}`; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], m = (a + c) / 2; path += `C${m.toFixed(1)} ${b.toFixed(1)} ${m.toFixed(1)} ${d.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)}`; }
+    const curve = (a, b) => { let path = `M${pts[a]}`; for (let i = a + 1; i <= b; i++) { const [p, q] = pts[i - 1], [c, d] = pts[i], m = (p + c) / 2; path += `C${m.toFixed(1)} ${q.toFixed(1)} ${m.toFixed(1)} ${d.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)}`; } return path; };
     hs.forEach((x, i) => {
-      const hr = hh(x.t, F.tz), mid = hr === '00'; const k = i === 0 ? F.kind : x.kind; if (mid && i) s += `<path d="M${i * cw} 6V148" stroke="var(--line)"/>`;
-      s += `<text x="${X(i)}" y="17" text-anchor="middle" class="${i === 0 || mid ? 'd' : ''}">${i === 0 ? T('now') : mid ? fmt(x.t, F.tz, { weekday: 'short' }).replace('.', '') : hr}</text>`;
-      s += icon(k, i === 0 ? F.ph === 'night' : x.night).replace('<svg class="wi"', `<svg x="${X(i) - 17}" y="22" width="34" height="34"`);
-      s += `<text class="t" x="${X(i) + 2}" y="${(Y(x.temp) - 10).toFixed(1)}" text-anchor="middle">${deg(i === 0 ? F.cur.temp : x.temp)}</text>`;
+      const hr = hh(x.t, F.tz), mid = hr === '00', is = i === n0, old = i < n0; const k = is ? F.kind : x.kind; if (mid && i) s += `<path d="M${i * cw} 6V${H0 - 6}" stroke="var(--line)"/>`;
+      s += `<text x="${X(i)}" y="17" text-anchor="middle" class="${is || mid ? 'd' : ''}">${is ? T('now') : mid ? fmt(x.t, F.tz, { weekday: 'short' }).replace('.', '') : hr}</text>`;
+      s += icon(k, is ? F.ph === 'night' : x.night).replace('<svg class="wi"', `<svg x="${X(i) - 17}" y="22" width="34" height="34"`);
+      s += `<text class="t" x="${X(i) + 2}" y="${(Y(x.temp) - 10).toFixed(1)}" text-anchor="middle">${deg(is ? F.cur.temp : x.temp)}</text>`;
+      // Rain: the bar and the lower number are the amount, the upper number is the chance (for hours to come)
       const h = x.mm >= 0.05 ? Math.max(3, Math.sqrt(Math.min(x.mm, mx) / mx) * 24) : 0; if (h) s += `<rect x="${X(i) - 12}" y="${148 - h}" width="24" height="${h}" rx="4" fill="var(--wet)"/>`;
-      const lab = h ? mmTxt(x.mm) : x.prob >= 15 ? x.prob + '%' : ''; if (lab) s += `<text x="${X(i)}" y="166" text-anchor="middle" class="${h ? 'w' : ''}">${lab}</text>`;
-      // Wind: the arrow flies with the wind and grows with it, below it the mean and, when they matter, the gusts
-      const wv = i === 0 ? F.cur.wind : x.wind, gv = i === 0 ? F.cur.gust : x.gust, wd = i === 0 ? F.cur.dir : x.dir; if (wv != null) { const big = gv != null && gv >= 40, sc = 0.62 + Math.min(wv, 60) / 60 * 0.6;
-        s += `<g transform="translate(${X(i)} 185) rotate(${(wd || 0) + 180}) scale(${sc.toFixed(2)})"><path d="M0 -10L6 7Q0 3 -6 7Z" fill="${gv >= 60 ? 'var(--warm)' : 'var(--accent)'}" opacity="${(0.35 + Math.min(wv, 40) / 40 * 0.65).toFixed(2)}"/></g><text class="d" x="${X(i)}" y="207" text-anchor="middle">${num(wv)}</text>${big ? `<text x="${X(i)}" y="220" text-anchor="middle">${num(gv)}</text>` : ''}`; }
+      if (!old && x.prob != null) s += `<text x="${X(i)}" y="165" text-anchor="middle" class="${x.prob >= 20 ? 'w' : x.prob < 5 ? 'f' : ''}">${x.prob}%</text>`; if (h) s += `<text x="${X(i)}" y="${old ? 165 : 180}" text-anchor="middle" class="w">${mmTxt(x.mm)}</text>`;
+      // Wind: the arrow flies with the wind, the bar shows mean (full) and gusts (light) on a fixed scale, so a windy day stands out
+      const wv = is && F.cur.wind != null ? F.cur.wind : x.wind, gv = is && F.cur.gust != null ? Math.max(F.cur.gust, wv) : x.gust, wd = is && F.cur.dir != null ? F.cur.dir : x.dir; if (wv != null) { const top = Math.min(gv == null ? wv : gv, 90) / 90 * 46;
+        s += `<g transform="translate(${X(i)} 264) rotate(${(wd || 0) + 180}) scale(${(0.62 + Math.min(wv, 60) / 60 * 0.4).toFixed(2)})"><path d="M0 -10L6 7Q0 3 -6 7Z" fill="${gale(gv) ? GC[gale(gv)] : 'var(--soft)'}"/></g>${windBar(X(i), 248, 22, 46, wv, gv)}${gv == null ? '' : `<text class="${gale(gv) ? 'd' : ''}" x="${X(i)}" y="${(248 - Math.max(2, top) - 5).toFixed(1)}" text-anchor="middle">${num(gv)}</text>`}<text x="${X(i)}" y="287" text-anchor="middle">${num(wv)}</text>`; }
     });
-    const cap = (t) => t[0].toUpperCase() + t.slice(1); return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${hs.some((x) => x.gust >= 40) ? `${cap(T('gustsTo'))} ${num(Math.max(...hs.map((x) => x.gust || 0)))} km/h` : `${T('rainw')} mm · ${T('wind')} km/h`}</span></header><div class="scroll"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}"><path d="M0 148.5H${W0}" stroke="var(--line)"/><path d="${path}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/>${s}</svg></div></section>`;
+    const g = Math.max(...hs.slice(n0, n0 + 25).map((x) => x.gust || 0)), path = (a, b, o) => (b > a ? `<path d="${curve(a, b)}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round" opacity="${o}"/>` : ''), line = (y) => `<path d="M0 ${y}H${W0}" stroke="var(--line)"/>`;
+    return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${g >= 40 ? `${cap(T('gustsTo'))} ${num(g)} km/h` : ''}</span></header><div class="scroll" id="hours" data-now="${P0}"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}">${P0 ? `<rect width="${P0}" height="${H0}" rx="16" fill="var(--fill)"/>` : ''}${line(148.5)}${line(248.5)}${path(0, n0, 0.55)}${path(n0, hs.length - 1, 1)}${s}</svg></div><p class="leg"><span><i style="background:var(--wet)"></i>${T('rainLeg')}</span><span><i style="background:linear-gradient(0deg,var(--whisk) 55%,color-mix(in srgb,var(--whisk) 42%,transparent) 0)"></i>${T('windLeg')}</span></p></section>`;
   }
 
   function daily() {
     const ds = F.days; const lo = Math.min(...ds.map((d) => Math.min(d.lo, d.lo10 == null ? 99 : d.lo10))), hi = Math.max(...ds.map((d) => Math.max(d.hi, d.hi90 == null ? -99 : d.hi90))), q = (v) => (v - lo) / Math.max(hi - lo, 1) * 100;
     const rows = ds.map((d, i) => {
-      const wet = d.prob >= 15 || d.mm >= 0.3; const wk = d.hi90 == null ? '' : `<u style="left:${q(d.lo10).toFixed(1)}%;right:${(100 - q(d.hi90)).toFixed(1)}%"></u>`;
-      return `<button class="day" data-day="${i}" aria-expanded="false"><span class="n">${esc(dname(d.t, i))}<small>${fmt(d.t, F.tz, { day: 'numeric', month: 'numeric' })}</small></span>${icon(d.kind, false)}<span class="p num">${wet ? (d.prob == null ? '' : d.prob + '%') + `<small>${d.snow >= 0.5 ? num(d.snow) + ' cm' : mmTxt(d.mm) ? mmTxt(d.mm) + ' mm' : ''}</small>` : ''}</span><span class="lo num">${deg(d.lo)}</span><span class="bar">${wk}<i style="left:${q(d.lo).toFixed(1)}%;right:${(100 - q(d.hi)).toFixed(1)}%;opacity:${Math.max(0.42, Math.min(1, 1.12 - Math.max(0, (d.wide || 0) - 2) * 0.075)).toFixed(2)}"></i></span><span class="hi num">${deg(d.hi)}</span></button><div class="more" hidden></div>`;
+      const wet = d.prob >= 5 || d.mm >= 0.3, few = d.prob < 20 && d.mm < 0.3, gu = gale(d.gust); const wk = d.hi90 == null ? '' : `<u style="left:${q(d.lo10).toFixed(1)}%;right:${(100 - q(d.hi90)).toFixed(1)}%"></u>`;
+      return `<button class="day" data-day="${i}" aria-expanded="false"><span class="n">${esc(dname(d.t, i))}<small>${fmt(d.t, F.tz, { day: 'numeric', month: 'numeric' })}</small></span>${icon(d.kind, false)}<span class="p num${few ? ' few' : ''}">${wet ? (d.prob == null ? '' : d.prob + '%') + `<small>${d.snow >= 0.5 ? num(d.snow) + ' cm' : mmTxt(d.mm) ? mmTxt(d.mm) + ' mm' : ''}</small>` : ''}</span><span class="lo num">${deg(d.lo)}</span><span class="bar${gu ? ' wy' : ''}">${wk}<i style="left:${q(d.lo).toFixed(1)}%;right:${(100 - q(d.hi)).toFixed(1)}%;opacity:${Math.max(0.42, Math.min(1, 1.12 - Math.max(0, (d.wide || 0) - 2) * 0.075)).toFixed(2)}"></i>${gu ? `<em class="num" style="--c:${GC[gu]}">${LI.wind}${num(d.gust)} km/h</em>` : ''}</span><span class="hi num">${deg(d.hi)}</span></button><div class="more" hidden></div>`;
     }).join('');
     return `<section class="card" id="daily"><header><h2>${nd(ds.length)}</h2><span class="soft">${modelName(prefs.model)}</span></header>${rows}<p class="hint" style="margin-top:8px">${T('dailyHint')}</p></section>`;
   }
   function dayMore(d) {
-    const hs = F.hours.filter((x) => dayKey(x.t, F.tz) === d.key); const cells = []; for (let i = 0; i < hs.length; i += 3) { const g = hs.slice(i, i + 3), m = g[1] || g[0]; const mm = g.reduce((s, x) => s + (x.mm || 0), 0); const w = g.find((x) => WET[x.kind] && x.mm >= 0.1); cells.push(`<div>${hh(m.t, F.tz)}${icon(w ? w.kind : m.kind, m.night)}<b class="num">${deg(m.temp)}</b><em>${mmTxt(mm)}</em></div>`); }
+    const hs = d.hs, cells = [], top = (g, k) => { const v = g.map((x) => x[k]).filter((x) => x != null); return v.length ? Math.max(...v) : null; }; for (let i = 0; i < hs.length; i += 3) {
+      const g = hs.slice(i, i + 3), m = g[1] || g[0], mm = g.reduce((s, x) => s + (x.mm || 0), 0), w = g.find((x) => WET[x.kind] && x.mm >= 0.1), c = mean(g.map((x) => x.cloud).filter((x) => x != null)), pr = top(g, 'prob'), gu = top(g, 'gust'), wi = top(g, 'wind');
+      cells.push(`<div>${hh(m.t, F.tz)}${icon(w ? w.kind : m.kind === 'fog' || c == null ? m.kind : Mix.sky(c), m.night)}<b class="num">${deg(m.temp)}</b><em>${pr >= 5 ? pr + '%' : ''}</em><em>${mmTxt(mm)}</em>${wi == null ? '' : `<svg viewBox="0 0 16 30" width="16" height="30">${windBar(8, 30, 14, 30, wi, gu)}</svg><span class="num${gale(gu) ? ' g' : ''}">${num(gu == null ? wi : gu)}</span>`}</div>`); }
     const f = []; const add = (l, v) => f.push(`<span>${l} <b>${v}</b></span>`); add(T('wind'), `${num(d.wind)} km/h`); add(T('gusts'), `${num(d.gust)}`); if (d.sun != null) add(T('sunshine'), `${num(d.sun / 3600, 1)} h`); if (d.uv != null) add('UV', num(d.uv)); if (d.rise) add('☀', `${hm(d.rise, F.tz)} – ${hm(d.set, F.tz)}`); if (d.hi10 != null) { add('↑', `${deg(d.hi10)} ${T('to')} ${deg(d.hi90)}`); add('↓', `${deg(d.lo10)} ${T('to')} ${deg(d.lo90)}`); }
     return `<div class="six num">${cells.join('')}</div><div class="facts num">${f.join('')}</div>`;
   }
@@ -190,33 +210,27 @@
   }
   const modelName = (id) => (id === 'mix' ? T('mix') : id === 'best' ? 'Best match' : W.model(id).name);
 
+  let roll = -24; const unroll = () => { const s = $('#hours'); if (s) s.scrollLeft = +s.dataset.now + roll; }; // a hidden tab forgets where it was
   function draw() {
-    if (!F) return; paintSky(F); hero();
+    if (!F) return; paintSky(F); hero(); if (draw.at !== pk(F.p)) { draw.at = pk(F.p); roll = -24; } // the hours stay where they were, seen from now
     $('#cards').innerHTML = rainCard() + hourly() + daily() + tiles() + weeks() + `<div class="credits"><b>${T('updated', { t: hm(F.at, F.tz) })}</b>${T('src')}</div>`;
-    hint(); if (tab === 'models') Models.draw();
+    { const s = $('#hours'); unroll(); s.addEventListener('scroll', () => { if (s.clientWidth && s.isConnected) roll = s.scrollLeft - s.dataset.now; }, { passive: true }); } hint(); if (tab === 'models') Models.draw();
   }
   $('#cards').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
-
-  /* The satellite has the last word about the sky of this moment, but only when the case is clear: a closed layer of low clouds, or none at all.
-     Thin high clouds stay with the models, because the sun shines through them. */
-  function glance(F, s) {
-    if (!s || now() - s.t > 1.5 * H) return; const dry = { clear: 1, partly: 1, cloudy: 1 }, set = (x, k) => { if (x && dry[x.kind]) x.kind = k; }, next = F.hours.slice(F.hi, F.hi + 3);
-    if (s.c >= 0.85 && s.low >= 0.6) { set(F.cur, 'cloudy'); next.forEach((x) => set(x, 'cloudy')); } else if (s.c <= 0.06) { set(F.cur, 'clear'); next.slice(0, 2).forEach((x) => set(x, 'clear')); } else if (s.c >= 0.35 && s.low >= 0.6 && F.cur.kind === 'clear') F.cur.kind = 'partly';
-  }
 
   /* ---------- loading: show the quick parts first, add the rest as it arrives ---------- */
   let ticket = 0;
   async function refresh(force) {
-    const my = ++ticket, p = place(); if (!p) return welcome(); $('#home').classList.remove('empty'); document.body.classList.remove('new'); const part = { mods: W.peek('x:' + pk(p)), ens: W.peek('e:' + pk(p)), weeks: W.peek('w:' + pk(p)), learned: Learn.table(p) };
+    const my = ++ticket, p = place(); if (!p) return welcome(); $('#home').classList.remove('empty'); document.body.classList.remove('new'); const part = { mods: W.peek('x:' + pk(p)), ens: W.peek('e:' + pk(p)), weeks: W.peek('w:' + pk(p)), learned: Learn.table(p) }; let past = (W.peek('y:' + pk(p)) || {}).list || [], latest = null; const sights = () => { const o = past.filter((q) => !q.no && q.t > now() - 27 * H && !(latest && q.t > latest.t - 0.4 * H)); if (latest) o.push(latest); return o; };
     const old = W.peek('m:' + pk(p)); let main = old; let nc = null;
-    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); glance(F, part.seen); draw(); };
+    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned, sights()); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); draw(); };
     if (old && now() - old.at < 6 * H) show(); else if (!F || F.p.id !== p.id) splash(p);
     try { main = await load.main(p, force); } catch (e) { if (my !== ticket) return; if (old) { main = Object.assign({ stale: true }, old); show(); } else splash(p, true); return; }
     if (my !== ticket) return; show();
     const jobs = [W.nowcast(p, main, force).then((x) => { nc = x; }), load.models(p, force).then((x) => { part.mods = x; }), load.ens(p).then((x) => { part.ens = x; }), load.weeks(p).then((x) => { part.weeks = x; })];
     jobs.push(jobs[1].then(() => Promise.allSettled(jobs.slice(0, 4))).then(() => (my === ticket ? Learn.learn(p, main.d.elevation) : null)).then((x) => { if (x) part.learned = x; }));
-    jobs.push(Seen.at(p.lat, p.lon).then((x) => { part.seen = x; }));
-    let pend = false; jobs.forEach((j) => j.then(() => { if (!pend) { pend = true; setTimeout(() => { pend = false; const top = $('#home').scrollTop, open = [...document.querySelectorAll('.day[aria-expanded=true]')].map((b) => b.dataset.day); const sx = document.querySelector('#cards .scroll'), sl = sx ? sx.scrollLeft : 0; show(); open.forEach((i) => { const b = document.querySelector(`.day[data-day="${i}"]`); if (b) b.click(); }); const s2 = document.querySelector('#cards .scroll'); if (s2) s2.scrollLeft = sl; $('#home').scrollTop = top; }, 120); } }).catch(() => { /* the main forecast stands on its own */ }));
+    jobs.push(Seen.at(p.lat, p.lon).then((x) => { latest = x; })); jobs.push(Seen.past((t) => Seen.at(p.lat, p.lon, t), past).then((x) => { past = x; W.put('y:' + pk(p), { at: now(), list: x }); }));
+    let pend = false; jobs.forEach((j) => j.then(() => { if (!pend) { pend = true; setTimeout(() => { pend = false; const top = $('#home').scrollTop, open = [...document.querySelectorAll('.day[aria-expanded=true]')].map((b) => b.dataset.day); show(); open.forEach((i) => { const b = document.querySelector(`.day[data-day="${i}"]`); if (b) b.click(); }); $('#home').scrollTop = top; }, 120); } }).catch(() => { /* the main forecast stands on its own */ }));
     await Promise.allSettled(jobs);
   }
   function modelNc(main) { const m = main.d.minutely_15, off = main.d.utc_offset_seconds; return { src: 'model', step: 15, steps: m ? m.time.map((t, i) => ({ t: toMs(t, off), mm: (m.precipitation[i] || 0) * 4 })).filter((s) => s.t >= now() - 15 * 6e4).slice(0, 9) : [] }; }
@@ -244,7 +258,7 @@
   function nav() { $('#nav').innerHTML = [['home', 'forecast'], ['radar', 'radar'], ['tour', 'trail'], ['models', 'models']].map(([id, l]) => `<button data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${LI[id]}<span>${T(l)}</span></button>`).join(''); }
   function go(t) {
     if (t === tab) { if (t === 'home') $('#home').scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'tour', 'models']) $('#' + s).hidden = s !== t; nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw(); if (t === 'tour') Tour.show(); else Tour.hide();
+    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'tour', 'models']) $('#' + s).hidden = s !== t; if (t === 'home') unroll(); nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw(); if (t === 'tour') Tour.show(); else Tour.hide();
   }
   $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
 
