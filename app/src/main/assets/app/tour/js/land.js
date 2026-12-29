@@ -54,7 +54,7 @@
     const { w, H } = L, m = around(L), cand = [], b = Math.max(6, Math.round(w / 34)), e = Math.round(w * 0.06), P = (i, j) => { const z = H[i * w + j]; return { i, j, x: L.x0 + j * L.cell, y: L.y0 - i * L.cell, z, e: Math.max(0, Math.min(1, (z - m(i, j)) / 260)) }; };
     for (let i = e; i < w - e - b; i += b) for (let j = e; j < w - e - b; j += b) { let lo = null, hi = null, a = 1e9, z = -1; for (let y = i; y < i + b; y += 2) for (let x = j; x < j + b; x += 2) { const v = H[y * w + x]; if (v > 0.4) { if (v < a) { a = v; lo = [y, x]; } if (v > z) { z = v; hi = [y, x]; } } } if (lo) { cand.push(P(...lo)); if (z - a > 120) cand.push(P(...hi)); } }
     if (!cand.length) cand.push(P(w >> 1, w >> 1)); const out = [cand.reduce((a, q) => (q.z > a.z ? q : a))];
-    for (const [x, y] of must || []) { const j = Math.round((x - L.x0) / L.cell), i = Math.round((L.y0 - y) / L.cell); if (i > 1 && j > 1 && i < w - 1 && j < w - 1 && out.length < 5) { const q = P(i, j); if (q.z > 0.4 && out.every((o) => Math.hypot(o.x - q.x, o.y - q.y, (o.z - q.z) * 14) > 2500)) out.push(q); } }
+    for (const [x, y] of must || []) { const j = Math.round((x - L.x0) / L.cell), i = Math.round((L.y0 - y) / L.cell); if (i > 1 && j > 1 && i < w - 1 && j < w - 1 && out.length < n - 4) { const q = P(i, j); if (q.z > 0.4 && out.every((o) => Math.hypot(o.x - q.x, o.y - q.y, (o.z - q.z) * 14) > 1200)) out.push(q); } }
     const d = (a, q) => Math.hypot(a.x - q.x, a.y - q.y, (a.z - q.z) * 14); while (out.length < n) { let best = null, bd = 1500; for (const q of cand) { let k = 1e12; for (const o of out) k = Math.min(k, d(o, q)); if (k > bd) { bd = k; best = q; } } if (!best) break; out.push(best); }
     return out;
   }

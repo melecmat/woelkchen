@@ -41,7 +41,8 @@
     // measurements pull the forecast towards them, near them and for the next hours
     const st = (w.obs || []).map((s) => { const [x, y] = proj(s.lat, s.lon); return Object.assign({}, s, { x, y }); }).filter((s) => s.h >= T0 - 3.1 && s.h <= T1);
     st.forEach((s) => { s.m = base(s.x, s.y, s.z, s.h); s.d = Math.max(-8, Math.min(8, s.t - s.m)); });
-    const W0 = 1 / (7e3 ** 2), corr = (x, y, z, skip) => { let s = W0, r = 0; for (const q of st) { if (q === skip) continue; const g = wt(q, x, y, z); s += g; r += g * q.d; } return r / s; };
+    // (how far they reach was fitted on 92 Austrian stations over 12 days: 25 km, and 1000 m of height count like 90 km)
+    const W0 = 1 / (25e3 ** 2), near = (q, x, y, z) => 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + ((q.z - z) * 90) ** 2 + 4e7), corr = (x, y, z, skip) => { let s = W0, r = 0; for (const q of st) { if (q === skip) continue; const g = near(q, x, y, z); s += g; r += g * q.d; } return r / s; };
     const tobs = st.length ? st.reduce((a, s) => a + s.h, 0) / st.length : 0, fade = (t) => (st.length ? Math.exp(-Math.abs(t - tobs) / 12) : 0);
     let e0 = 0, e1 = 0; st.forEach((s) => { s.loo = s.m + corr(s.x, s.y, s.z, s); e0 += Math.abs(s.t - s.m); e1 += Math.abs(s.t - s.loo); });
     const err = { n: st.length, raw: e0 / (st.length || 1), loo: e1 / (st.length || 1) };

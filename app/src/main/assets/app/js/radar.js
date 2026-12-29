@@ -112,6 +112,9 @@
     return { b, zoom: map.getZoom(), q: `&bbox=${a[0].toFixed(0)},${a[1].toFixed(0)},${z[0].toFixed(0)},${z[1].toFixed(0)}&width=${Math.max(64, Math.round(w / res))}&height=${Math.max(64, Math.round(h / res))}` };
   }
 
+  // where a satellite has a gap, the service sends a black picture
+  const spot = document.createElement('canvas'); spot.width = spot.height = 12; const blank = (i) => { const x = spot.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, 12, 12); return x.getImageData(0, 0, 12, 12).data.every((v, k) => k % 4 === 3 || v < 5); };
+
   async function reload() {
     if (!styled) return;
     const run = ++my, s = pick(); src = s; stop(); box = section(); const keepT = frames[at] && frames[at].t; if (worker) worker.postMessage({});
@@ -119,8 +122,8 @@
     if (s === 'dwd') { frames = []; over.show(null, box.b); panel(true); let ok = false; try { ok = await german(run); } catch (e) { /* the map service below is slower but does the same */ } if (run !== my) return; if (ok) { panel(); show(at); warm(run); return; } box = section(); }
     frames = plan(s); at = s === 'dwd' ? frames.findIndex((f) => f.kind === 'nowcast') - 1 : s === 'sky' ? frames.length - 1 : 0; if (keepT && s !== 'sky') { let k = 0; frames.forEach((f, i) => { if (Math.abs(f.t - keepT) < Math.abs(frames[k].t - keepT)) k = i; }); if (Math.abs(frames[k].t - keepT) < 36e5) at = k; }
     over.show(null, box.b); panel(true); const order = frames.map((f, i) => i).sort((a, b) => Math.abs(a - at) - Math.abs(b - at)); let fail = 0, next = 0; const b = box;
-    const one = async () => { while (next < order.length && run === my) { const f = frames[order[next++]]; try { const i = await img(s === 'sky' ? `${sky.u}${b.q}&time=${new Date(f.t).toISOString().slice(0, 19)}Z` : `${WMS}${b.q}&layers=dwd:${f.layer}&time=${new Date(f.t).toISOString()}`); if (run !== my) return; f.im = s === 'sky' ? i : recolour(i, f.pal); if (frames[at] === f) show(at); bar(); } catch (e) { f.bad = true; fail++; if (run === my && s === 'sky' && frames[at] === f) { let k = frames.length - 1; while (k >= 0 && frames[k].bad) k--; if (k >= 0) show(k); else panel(false, true); } else if (frames[at] === f) panel(false, true); } } };
-    await Promise.all([one(), one(), one(), one(), one()]); if (run === my && fail > frames.length / 2) panel(false, true); else if (run === my) label();
+    const one = async () => { while (next < order.length && run === my) { const f = frames[order[next++]]; try { const i = await img(s === 'sky' ? `${sky.u}${b.q}&time=${new Date(f.t).toISOString().slice(0, 19)}Z` : `${WMS}${b.q}&layers=dwd:${f.layer}&time=${new Date(f.t).toISOString()}`); if (run !== my) return; if (s === 'sky' && blank(i)) throw Error('no picture'); f.im = s === 'sky' ? i : recolour(i, f.pal); if (frames[at] === f) show(at); bar(); } catch (e) { f.bad = true; fail++; if (run === my && s === 'sky' && frames[at] === f) { let k = frames.length - 1; while (k >= 0 && frames[k].bad) k--; if (k >= 0) show(k); else panel(false, true); } else if (frames[at] === f) panel(false, true); } } };
+    await Promise.all([one(), one(), one(), one(), one()]); if (run === my && s === 'sky' && fail && fail < frames.length) { const cur = frames[at]; frames = frames.filter((f) => !f.bad); at = Math.max(0, cur && !cur.bad ? frames.indexOf(cur) : frames.length - 1); fail = 0; panel(); show(at); } if (run === my && fail > frames.length / 2) panel(false, true); else if (run === my) label();
   }
   async function warm(run) { for (const f of frames) { if (run !== my) return; void f.im; await new Promise((ok) => setTimeout(ok, 15)); } }
   function show(i) {

@@ -45,7 +45,7 @@ final class Bridge {
     @JavascriptInterface
     public void http(String id, String url) {
         String h = url == null || !url.startsWith("https://") ? null : Uri.parse(url).getHost();
-        boolean known = h != null && (h.endsWith(".open-meteo.com") || h.equals("api.brightsky.dev") || h.equals("mesonet.agron.iastate.edu") || h.equals("api.met.no") || h.equals("aviationweather.gov") || h.equals("hiking.waymarkedtrails.org"));
+        boolean known = h != null && (h.endsWith(".open-meteo.com") || h.equals("api.brightsky.dev") || h.equals("mesonet.agron.iastate.edu") || h.equals("api.met.no") || h.equals("aviationweather.gov") || h.equals("hiking.waymarkedtrails.org") || h.equals("opendata.chmi.cz"));
         new Thread(() -> {
             boolean ok = false;
             String body;

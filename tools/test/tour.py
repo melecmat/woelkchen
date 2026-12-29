@@ -29,7 +29,7 @@ async def main():
             if i<3:
                 await g.wait_for_timeout(2500); await g.screenshot(path=f'{O}/{k}_home.png'); s=g.locator('#cards .scroll').first
                 if await s.count(): await s.evaluate("e=>e.scrollIntoView({block:'center'})"); await g.wait_for_timeout(700); await g.screenshot(path=f'{O}/{k}_wind.png')
-            if i in(0,1,7,8):
+            if i in(0,7,8):
                 await g.click('#nav [data-tab=radar]'); await g.wait_for_timeout(4000); await g.click('#radarMode [data-m=sat]')
                 try: await g.wait_for_function("Radar.frames.length&&Radar.frames.filter(f=>f.im).length>=Radar.frames.length-2",timeout=60000)
                 except Exception: lines.append('Satellit unvollständig')
@@ -42,7 +42,7 @@ async def main():
             try:
                 await f.wait_for_function('window.__tour&&__tour.M&&document.querySelector("#wait").hidden',timeout=120000); await g.wait_for_timeout(1500)
                 print(k,'TOUR',round(time.time()-t0),'s',await f.evaluate("""()=>{const t=__tour,M=t.M,L=t.L,o={cell:Math.round(L.cell),w:L.w,hi:Math.round(L.hi),lo:Math.round(L.lo),sea:L.sea,names:L.names.length,cells:M.cells.map(c=>Math.round(c.z)+'/'+c.e.toFixed(1)).join(' '),src:t.wx.src,err:M.err,ceil:M.ceil.map(c=>[c.name,Math.round(c.obs),Math.round(c.m)]),cloud:document.querySelector('#cloudline').textContent,hours:Math.round(M.T1-M.T0)};return JSON.stringify(o)}"""),flush=True)
-                print(k,'STATIONEN',await f.evaluate("JSON.stringify(__tour.M.st.map(s=>[s.name,Math.round(s.z),Math.round(__hAt?0:0),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)]))".replace("Math.round(__hAt?0:0),","")),flush=True)
+                print(k,'PUNKTE',await f.evaluate('__tour.wx.cells.length'),'STATIONEN',await f.evaluate("JSON.stringify(__tour.M.st.map(s=>[s.name,Math.round(s.z),Math.round(__hAt?0:0),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)]))".replace("Math.round(__hAt?0:0),","")),flush=True)
                 await g.screenshot(path=f'{O}/{k}_tour.png')
                 # a tour from the summit down, as GPX text through the same door as a shared file
                 pts=await f.evaluate("""()=>{const t=__tour,L=t.L,c=t.M.cells.slice().sort((a,b)=>b.z-a.z)[0],o=[];let [x,y]=Model.proj(c.lat,c.lon);const h=(x,y)=>{const j=Math.round((x-L.x0)/L.cell),i=Math.round((L.y0-y)/L.cell);return L.H[i*L.w+j]};for(let k=0;k<70;k++){o.push(Model.geo(x,y));let b=null;for(let a=0;a<16;a++){const X=x+Math.sin(a*.3927)*110,Y=y+Math.cos(a*.3927)*110,z=h(X,Y);if(z>0&&(!b||z<b[2]))b=[X,Y,z]}if(!b)break;x=b[0];y=b[1]}return o}""")
