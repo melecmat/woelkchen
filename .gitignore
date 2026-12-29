@@ -1,0 +1,12 @@
+build/
+.gradle/
+local.properties
+probe/
+node_modules/
+tools/node/
+*.pyc
+
+*.jks
+*.pass
+*.keystore
+out/

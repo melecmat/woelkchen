@@ -1,0 +1,37 @@
+name: Build APK (unsigned)
+on:
+  push:
+    branches: [android]
+    paths: ['app/**', '*.gradle', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Build
+        shell: bash
+        run: gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Put the unsigned APK on the android-apk branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/out/Woelkchen-unsigned.apk || true
+          tail -60 build.log > /tmp/out/build.log && cd /tmp/out
+          git init -q -b android-apk
+          git config user.name "build bot"; git config user.email "bot@users.noreply.github.com"
+          echo "Built from ${GITHUB_SHA}. Unsigned: it cannot be installed like this." > BUILD.txt
+          git add -f . && git commit -qm "Unsigned APK from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" android-apk
