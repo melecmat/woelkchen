@@ -1,7 +1,7 @@
 build/
 .gradle/
 local.properties
-probe/
+/probe/
 node_modules/
 tools/node/
 *.pyc
