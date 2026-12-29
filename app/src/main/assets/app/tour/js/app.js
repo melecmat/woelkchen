@@ -45,7 +45,7 @@
         float q=v/st,w=max(fwidth(q),1e-5),l=1.-smoothstep(.5,1.5,abs(fract(q-.5)-.5)/w);l*=smoothstep(.5,.12,w)*(1.-plain);c=mix(c,c*.45,l*.55);
         float z=(1.-smoothstep(1.1,2.3,abs(v)/max(fwidth(v),1e-5)))*zero*(1.-plain);c=mix(c,vec3(1.),z*.9);c*=dim;
         vec2 e=abs(u-.5)*2.;float r=max(e.x,e.y);c=mix(c,fc,max(smoothstep(.93,1.,r),smoothstep(140.*far,320.*far,d)));gl_FragColor=vec4(c,1.);}`, extensions: { derivatives: true } });
-    mat.uniforms.far.value = far = Math.max(1, L.w * L.cell / 6e4); cam.far = 700 * far; cam.updateProjectionMatrix(); ctl.maxDistance = 230 * far; mesh = new THREE.Mesh(g, mat); scene.add(mesh); sea.visible = L.sea; RX = L.w * L.cell / 2000 * (L.sea ? 1.35 : 1); CL = Clouds.make(scene, EX, RX, RX); CL.show(false); colours(); dress(); names();
+    mat.uniforms.far.value = far = Math.max(1, L.w * L.cell > 62e3 ? L.w * L.cell / 4e4 : 1); cam.far = 700 * far; cam.updateProjectionMatrix(); ctl.maxDistance = 230 * far; mesh = new THREE.Mesh(g, mat); scene.add(mesh); sea.visible = L.sea; RX = L.w * L.cell / 2000 * (L.sea ? 1.35 : 1); CL = Clouds.make(scene, EX, RX, RX); CL.show(false); colours(); dress(); names();
   }
   function look(x, y, z, dist, az = 200, el = 36) { const a = az * Math.PI / 180, e = el * Math.PI / 180; ctl.target.copy(V3(x, y, z)); cam.position.set(ctl.target.x + Math.sin(a) * Math.cos(e) * dist, ctl.target.y + Math.sin(e) * dist, ctl.target.z - Math.cos(a) * Math.cos(e) * dist); ctl.update(); draw(); }
   // turn, move and zoom until the given points fill the free part of the screen
