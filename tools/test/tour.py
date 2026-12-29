@@ -12,7 +12,7 @@ def net(u):
         with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Woelkchen/2.0 (test; github.com/melecmat/woelkchen)'}),timeout=30) as r: return dict(ok=True,body=r.read().decode('utf8','replace'))
     except Exception as e: return dict(ok=False,body=('HTTP %s'%e.code) if hasattr(e,'code') else str(e))
 P=[('teneriffa','Puerto de Santiago',28.2366,-16.8408,'es'),('zugspitze','Garmisch-Partenkirchen',47.4917,11.0955,'de'),('oetztal','Sölden',46.9655,11.0074,'at'),('zermatt','Zermatt',46.0207,7.7491,'ch'),('praded','Karlova Studánka',50.0733,17.3056,'cz'),('dolomiten','Cortina',46.5405,12.1357,'it'),('innsbruck','Innsbruck',47.2682,11.3923,'at'),('cusco','Cusco',-13.5226,-71.9673,'pe'),('chiangmai','Chiang Mai',18.7904,98.9847,'th'),('muenchen','München',48.1374,11.5755,'de')]
-if MODE=='quick': P=P[:2]
+if MODE=='quick': P=[(q[0]+str(z),)+q[1:] for z,q in enumerate(P[:1]*3)]+[('lang','Znojmo',48.855,16.049,'cz')]
 NATIVE="""(()=>{let prefs=%s;window.Native={loadPrefs:()=>JSON.stringify(prefs),savePrefs:s=>{prefs=JSON.parse(s)},info:()=>JSON.stringify({lang:'de',notif:false,battery:true,loc:false,bg:false,widget:false,xiaomi:false,version:'2.0'}),http:(id,u)=>{(window.top.__net)(u).then(r=>window.top.onNative('http',{id,...r}))},saveMix(){},locate(){},locateNow(){},bars(){},ready(){},openUrl(){},paste(){window.top.onNative('text',window.top.__clip||'')},mapy(u){window.top.__mapy=u}}})()"""
 async def main():
     global P
@@ -20,8 +20,8 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}))
         for i,(k,n,la,lo,cc) in enumerate(P):
-            t0=time.time(); c=await b.new_context(viewport=dict(width=400,height=850),device_scale_factor=1.5,locale='de-DE',timezone_id='Atlantic/Canary' if k=='teneriffa' else 'Europe/Berlin',color_scheme='light'); g=await c.new_page(); lines=[]
-            g.on('console',lambda m:m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text and lines.append(m.text[:220])); g.on('pageerror',lambda e:lines.append('FEHLER '+str(e)[:400]))
+            t0=time.time(); c=await b.new_context(viewport=dict(width=400,height=850),device_scale_factor=1.5,locale='de-DE',timezone_id='Atlantic/Canary' if k.startswith('teneriffa') else 'Europe/Berlin',color_scheme='light'); g=await c.new_page(); lines=[]
+            g.on('console',lambda m:m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text and lines.append(m.text[:220])); g.on('pageerror',lambda e:lines.append('FEHLER '+str(e)[:200]+' '+str(e.stack)[:700]))
             loop=asyncio.get_event_loop(); await c.expose_function('__net',lambda u:loop.run_in_executor(None,net,u))
             pl=dict(id=k,name=n,sub='',cc=cc,lat=la,lon=lo); lang='de' if i%3!=1 else 'cs'
             await c.add_init_script(NATIVE%json.dumps(dict(places=[pl],sel=k,lang=lang if MODE!='quick' else 'de',model='mix')))
@@ -76,6 +76,6 @@ async def main():
                 if i==1:
                     await g.evaluate("document.body.dataset.theme='night';Tour.state()"); await f.click('#layers [data-l=W]') if await f.locator('#sheet').is_hidden() else await f.click('#sheet [data-a=close]'); await g.wait_for_timeout(1200); await g.screenshot(path=f'{O}/{k}_night.png')
             except Exception as e: lines.append('TOUR '+str(e)[:300]); await g.screenshot(path=f'{O}/{k}_bad.png')
-            print(k,'MELDUNGEN',len(lines),'; '.join(dict.fromkeys(lines))[:900],flush=True); await c.close()
+            print(k,'MELDUNGEN',len(lines),'; '.join(dict.fromkeys(lines))[:1600],flush=True); await c.close()
         await b.close()
 asyncio.run(main())
