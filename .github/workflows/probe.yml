@@ -2,7 +2,7 @@ name: Ask the live services
 on:
   push:
     branches: [android]
-    paths: ['tools/probe/**', '.github/workflows/probe.yml']
+    paths: ['tools/probe/**', 'app/src/main/assets/**', 'tools/test/tour.py', '.github/workflows/probe.yml']
   workflow_dispatch:
 permissions:
   contents: write
