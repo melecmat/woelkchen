@@ -1,5 +1,5 @@
 // What the satellite just saw: how much of the land lies under clouds, how high the clouds reach, and where mountains look out.
-// EUMETSAT every 10 to 15 minutes, day and night, for Europe, Africa and Asia up to about 100° east. Elsewhere: null.
+// EUMETSAT every 10 to 15 minutes, day and night, for Europe, Africa and Asia up to about 100° east. Elsewhere, or when it is not sure: false.
 // Checked over 12 days: on the Canaries all models saw too few clouds (13 points of 100 too few), airports agree with the satellite.
 'use strict'; window.Seen = (() => {
   const H = 36e5, R = 6378137, rad = Math.PI / 180, merc = (la) => R * Math.asinh(Math.tan(la * rad)), B = 'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/png&crs=EPSG:3857&layers=';
@@ -7,7 +7,7 @@
   async function pic(layer, t, b, w) { // the pixels, or an error when there is no picture for that time
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000); try { const r = await fetch(`${B}${layer}&bbox=${b.map(Math.round).join()}&width=${w}&height=${w}&time=${new Date(t).toISOString().slice(0, 19)}Z`, { signal: ac.signal }), im = await createImageBitmap(await r.blob()), c = document.createElement('canvas'); c.width = c.height = w; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, w, w).data; } finally { clearTimeout(tm); }
   }
-  async function latest(layer, step, late, b, w) { for (let k = 0; k < 4; k++) { const t = (Math.floor((Date.now() - late * 6e4) / (step * 6e4)) - k) * step * 6e4; try { return { t, d: await pic(layer, t, b, w) }; } catch (e) { if (k === 3 || e.name === 'AbortError') throw e; } } }
+  async function latest(layer, step, late, b, w) { let slow = 0; for (let k = 0; k < 4; k++) { const t = (Math.floor((Date.now() - late * 6e4) / (step * 6e4)) - k) * step * 6e4; try { return { t, d: await pic(layer, t, b, w) }; } catch (e) { if (e.name === 'AbortError' && !slow++) k--; else if (k === 3 || e.name === 'AbortError') throw e; } } }
   // colours of the layer "cloud top height" up to 3500 m, in steps of about 320 m (read from its legend)
   const LOW = [[1, 0, 1, 420], [43, 18, 13, 760], [75, 30, 13, 1090], [103, 47, 0, 1370], [141, 32, 24, 1610], [177, 0, 63, 1870], [199, 0, 120, 2140], [192, 0, 192, 2610], [174, 0, 206, 2740], [149, 0, 221, 2870], [111, 0, 238, 3210]];
   const height = (r, g, b) => { let m = 40, z = 9999; for (const c of LOW) { const d = Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b); if (d < m) { m = d; z = c[3]; } } return z; };
@@ -26,8 +26,8 @@
   const NG = 24;
   /** The whole area of the Tour: t in hours, c[] % covered and l[] % of the clouds that are low on a grid of 24 × 24 from the north-west (-1: not known), top in metres */
   async function area(L) {
-    const D = disc(L.lat, L.lon); if (!D) return null; const S = L.w * L.cell, h = S / 2 / Math.cos(L.lat * rad), X = R * L.lon * rad, Y = merc(L.lat), b = [X - h, Y - h, X + h, Y + h], w = Math.min(200, Math.max(48, Math.round(S / 1000)));
-    const m = await latest(D + ':clm', 15, 24, b, w), cth = await pic(D + ':cth', m.t, b, w).catch(() => null), all = read(m.d, cth, w, 0, w, 0, w); if (!all || all.n < w * w / 2 || !all.sure) return null; const c = [], l = [], q = 3500 / S * w;
+    const D = disc(L.lat, L.lon); if (!D) return false; const S = L.w * L.cell, h = S / 2 / Math.cos(L.lat * rad), X = R * L.lon * rad, Y = merc(L.lat), b = [X - h, Y - h, X + h, Y + h], w = Math.min(200, Math.max(48, Math.round(S / 1000)));
+    const m = await latest(D + ':clm', 15, 24, b, w), cth = await pic(D + ':cth', m.t, b, w).catch(() => null), all = read(m.d, cth, w, 0, w, 0, w); if (!all || all.n < w * w / 2 || !all.sure) return false; const c = [], l = [], q = 3500 / S * w;
     for (let i = 0; i < NG; i++) for (let j = 0; j < NG; j++) { const x = (j + 0.5) / NG * w, y = (i + 0.5) / NG * w, r = read(m.d, cth, w, x - q, x + q, y - q, y + q); c.push(r && r.sure ? Math.round(r.c * 100) : -1); l.push(r && r.f >= 0 ? Math.round(r.f * 100) : all.f >= 0 ? Math.round(all.f * 100) : -1); }
     const z = all.z.sort((p, r) => p - r); let top = z.length > w * w * 0.06 ? z[z.length >> 1] : null, how = 'height'; if (D === 'msg_fes' && sun(L.lat, L.lon, m.t) > 5 && L.hi > 900) { try { const v = Math.min(400, Math.round(S / 500)), g = await latest('mtg_fd:rgb_geocolour', 10, 20, b, v), e = edge(L, g.d, v); if (e) { top = e; how = 'land'; } } catch (e) { /* the height layer has to do */ } }
     return { t: m.t / H, half: S / 2, c, l, top, how, all: Math.round(all.c * 100) };

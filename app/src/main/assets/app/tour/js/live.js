@@ -71,7 +71,7 @@
         const far = a && b != null && !m.has(t); // between the 6-hour steps of MET Norway the other source knows the course of the day
         s2.push([t, mix(a && a[0], b != null && g('temperature_2m'), far ? 0.85 : 0.6), mix(a && a[1], b != null && g('wind_speed_10m')), b != null ? g('wind_direction_10m') : a[2], mix(a && a[3], b != null && g('cloud_cover')), mix(a && a[4], b != null && g('precipitation')), blend(t, [a && a[5], b != null ? g('cloud_cover_low') : null].filter((u) => u != null), ['low']), blend(t, [a && a[6], b != null ? Math.max(g('cloud_cover_mid'), g('cloud_cover_high')) : null].filter((u) => u != null), ['mid', 'high']), b != null ? q.precipitation_probability[b] : null, b != null ? g('wind_gusts_10m') : 0].map((v) => (v == null ? v : +v.toFixed(2)))); }
       return { lat: p.lat, lon: p.lon, z: p.z, e: p.e, s: s2 }; }).filter((x) => x.s.length > 24);
-    if (cells.length < 3) throw Error('weather'); return { at: Date.now(), full, sea: L.sea || isle(L), isle: isle(L), cells, air: prof || [], obs: ob || [], seen: got.seen || null, src: { met: mets.some(Boolean), om: !!om, prof: !!prof, seen: !!got.seen, more: !!more, obs: (ob || []).length } };
+    if (cells.length < 3) throw Error('weather'); return { at: Date.now(), full, sea: L.sea || isle(L), isle: isle(L), cells, air: prof || [], obs: ob || [], seen: got.seen || null, src: { met: mets.some(Boolean), om: !!om, prof: !!prof, seen: !!got.seen, blind: got.seen === null, more: !!more, obs: (ob || []).length } };
   }
   return { load, answer, ask, layer, air, obs };
 })();
