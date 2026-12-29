@@ -24,7 +24,7 @@ the **unsigned** APK lands on the branch `android-apk`. It is signed elsewhere: 
 - `tools/test/jvm` draws the widget on a normal computer at thousands of sizes and looks for overlapping words; compares mix and radar with the page; `TryOpera` + `opera_test.js` do the same for Europe's radar
 - `tools/test/mix_test.js` and `flow_test.js` how good are mix and rain forecast? (needs recorded data from `tools/data`)
 
-**Tests in GitHub Actions** (free, the repository is public): a push that touches the page or `tools/probe` runs `tools/test/tour.py` against the live services for ten places, results on branch `probe`; one that touches `tools/phone` tries the Tour on a virtual phone, results on branch `phone`.
+**Tests in GitHub Actions** (free, the repository is public): a push that touches the page or `tools/probe` runs `tools/test/tour.py` against the live services for ten places, results on branch `probe`; one that touches `tools/phone` tries the Tour on a virtual phone, results on branch `phone-a` (`tools/phone/mode.txt` says which steps).
 
 Test results, December 2026. Temperature, 150 days, 9 places, 1 to 7 days ahead, mean error: mix 1.29°, mean of five models 1.40°, Open-Meteo best match 1.60°.
 Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Central Europe (CSI, against "nothing moves"): 10 min 0.72 / 0.59, 30 min 0.51 / 0.39, 60 min 0.38 / 0.30.

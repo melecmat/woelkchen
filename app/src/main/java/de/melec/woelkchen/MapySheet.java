@@ -54,6 +54,9 @@ class MapySheet extends Dialog {
     private void build(String hint, String close) {
         Window w = getWindow();
         w.setBackgroundDrawable(new ColorDrawable(0xFF1C6CC2));
+        w.setDecorFitsSystemWindows(false);
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
         LinearLayout all = new LinearLayout(a);
         all.setOrientation(LinearLayout.VERTICAL);
         all.setBackgroundColor(0xFF1C6CC2);

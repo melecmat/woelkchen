@@ -15,6 +15,8 @@ P=[('teneriffa','Puerto de Santiago',28.2366,-16.8408,'es'),('zugspitze','Garmis
 if MODE=='quick': P=P[:2]
 NATIVE="""(()=>{let prefs=%s;window.Native={loadPrefs:()=>JSON.stringify(prefs),savePrefs:s=>{prefs=JSON.parse(s)},info:()=>JSON.stringify({lang:'de',notif:false,battery:true,loc:false,bg:false,widget:false,xiaomi:false,version:'2.0'}),http:(id,u)=>{(window.top.__net)(u).then(r=>window.top.onNative('http',{id,...r}))},saveMix(){},locate(){},locateNow(){},bars(){},ready(){},openUrl(){},paste(){window.top.onNative('text',window.top.__clip||'')},mapy(u){window.top.__mapy=u}}})()"""
 async def main():
+    global P
+    if MODE=='all': P=P+[('lang','Znojmo',48.855,16.049,'cz')]
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}))
         for i,(k,n,la,lo,cc) in enumerate(P):
@@ -51,6 +53,8 @@ async def main():
                 pts=await f.evaluate("""()=>{const t=__tour,L=t.L,c=t.M.cells.slice().sort((a,b)=>b.z-a.z)[0],o=[];let [x,y]=Model.proj(c.lat,c.lon);const h=(x,y)=>{const j=Math.round((x-L.x0)/L.cell),i=Math.round((L.y0-y)/L.cell);return L.H[i*L.w+j]};for(let k=0;k<70;k++){o.push(Model.geo(x,y));let b=null;for(let a=0;a<16;a++){const X=x+Math.sin(a*.3927)*110,Y=y+Math.cos(a*.3927)*110,z=h(X,Y);if(z>0&&(!b||z<b[2]))b=[X,Y,z]}if(!b)break;x=b[0];y=b[1]}return o}""")
                 x='<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Testtour '+n+'</name><trkseg>'+''.join(f'<trkpt lat="{q[0]}" lon="{q[1]}"/>' for q in reversed(pts))+'</trkseg></trk></gpx>'
                 await g.evaluate("x=>onNative('gpx',{name:'t.gpx',text:x})",x); await f.wait_for_function('__tour.R&&__tour.R.q&&__tour.wx.full&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500); await g.screenshot(path=f'{O}/{k}_route.png'); print(k,'ROUTE',(await f.inner_text('#stats')).replace('\n',' '),'|',await f.inner_text('#read'),'|',await f.inner_text('#sky'),flush=True)
+                if k=='lang':
+                    x='<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Langer Weg</name><trkseg>'+''.join(f'<trkpt lat="{48.6+q*.008}" lon="{15.6+q*.012}"/>' for q in range(100))+'</trkseg></trk></gpx>'; await g.evaluate("x=>onNative('gpx',{name:'t.gpx',text:x})",x); await f.wait_for_function('__tour.R&&__tour.R.r.name==="Langer Weg"&&__tour.R.q&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(2000); await g.screenshot(path=f'{O}/{k}_lang.png'); print(k,'LANG',(await f.inner_text('#stats')).replace('\n',' '),flush=True)
                 if i<4: await f.click('#pick'); await g.wait_for_timeout(7000); await g.screenshot(path=f'{O}/{k}_sheet.png'); print(k,'WEGE',await f.locator('#near [data-o]').count(),flush=True)
                 if i==0:
                     if await f.locator('#near [data-o]').count(): await f.locator('#near [data-o]').first.click(); await g.wait_for_timeout(15000); await g.screenshot(path=f'{O}/{k}_trail.png'); print(k,'WEG',await f.inner_text('#t1'),(await f.inner_text('#stats')).replace('\n',' '),flush=True)
