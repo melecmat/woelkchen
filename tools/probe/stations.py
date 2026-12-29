@@ -1,6 +1,6 @@
 """NASA GIBS pictures: which layer, how late, how fast, how dark."""
 import urllib.request,time,sys,datetime as D,io,subprocess,math
-subprocess.run([sys.executable,'-m','pip','install','-q','pillow']); from PIL import Image,ImageStat
+from PIL import Image,ImageStat
 O=sys.argv[1]; now=D.datetime.now(D.timezone.utc); m=lambda la,lo:(6378137*math.radians(lo),6378137*math.asinh(math.tan(math.radians(la))))
 def one(tag,layer,la,lo,back,ep='best',half=6e5,px=512,fmt='image/jpeg'):
     x,y=m(la,lo); t=now-D.timedelta(minutes=back); t=t.replace(minute=t.minute//10*10,second=0,microsecond=0).strftime('%Y-%m-%dT%H:%M:%SZ')
