@@ -250,7 +250,7 @@ final class Weather {
                 hs.add(new double[]{Integer.parseInt(s.substring(11, 13)), mm[q], cloud[q], d(h.getJSONArray("is_day"), q) < 0.5 ? 1 : 0});
                 ks.add(kind(code[q], mm[q], cloud[q]));
             }
-            x.kind = Mix.day(hs.toArray(new double[0][]), ks.toArray(new String[0]), kind(dcode[i]));
+            x.kind = Mix.day(hs.toArray(new double[0][]), ks.toArray(new String[0]), kind(dcode[i]), i);
             x.prob = (int) Math.round(nz(most[i]));
             if (w.days.isEmpty() && !dy.getJSONArray("sunrise").isNull(i)) {
                 rise = ms(dy.getJSONArray("sunrise").getString(i), off);

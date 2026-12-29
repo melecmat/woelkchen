@@ -65,7 +65,7 @@
     spread(days, ens, want === 'mix' ? learned : null, want === 'mix');
     days = days.filter((x) => x.i >= 0 && x.hi != null && x.lo != null); bend(hours, seen, p);
     for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; if (WET[x.kind] && x.kind !== 'thunder' && !(x.mm >= 0.05) && x.cloud != null) x.kind = Mix.sky(x.cloud); if (x.gust != null && x.wind != null) x.gust = Math.max(x.gust, x.wind * 1.25); /* mean and gusts may come from different models */ }
-    for (const x of days) { x.kind = Mix.day(x.hs, kindOf(x.code)); x.gust = Math.max(x.gust || 0, ...x.hs.map((q) => q.gust || 0)); x.wind = Math.max(0, ...x.hs.map((q) => q.wind || 0)) || x.wind; }
+    for (const x of days) { x.kind = Mix.day(x.hs, kindOf(x.code), x.i); x.gust = Math.max(x.gust || 0, ...x.hs.map((q) => q.gust || 0)); x.wind = Math.max(0, ...x.hs.map((q) => q.wind || 0)) || x.wind; }
     const cur = d.current, fresh = t0 - toMs(cur.time, off) < 50 * 6e4; let hi = hours.findIndex((x) => x.t > t0) - 1; if (hi < 0) hi = 0; const hr = hours[hi] || hours[0];
     const nx = hours[hi + 1] || hr, sh = (hr.shift || 0) + ((nx.shift || 0) - (hr.shift || 0)) * Math.min(1, Math.max(0, (t0 - hr.t) / H)); // now: measured nearby and calculated, moved by what the mix knows better
     const sky = cloudAt(hours, t0), c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m + sh : hr.temp, feels: cur.apparent_temperature + sh, code: cur.weather_code, kind: kindOf(cur.weather_code, sky), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);

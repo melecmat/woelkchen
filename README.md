@@ -30,11 +30,17 @@ Test results, December 2026. Temperature, 150 days, 9 places, 1 to 7 days ahead,
 Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Central Europe (CSI, against "nothing moves"): 10 min 0.72 / 0.59, 30 min 0.51 / 0.39, 60 min 0.38 / 0.30.
 
 **What the tests for 1.2 said** (December 2026)
-- Today's temperature, newest run, Germany and Czechia: best match 0.76°, mix that has learned from the newest runs 0.68°. 16 airports in Asia, Latin America, Tenerife: 1.14° / 0.82°. Rain today: in Central Europe best match (ICON-D2, 2 km) was as good as the mix, so it stays there (`Mix.local`).
+- Today's temperature, newest run, Germany and Czechia: best match 0.76°, mix that has learned from the newest runs 0.68°. 16 airports in Asia, Latin America, Tenerife: 1.14° / 0.82°. Rain today: in Central Europe best match (ICON-D2, 2 km) was as good as the mix. Until 2.1 it stayed there; since 2.2 the mix counts for rain everywhere, so that amount, chance and symbol belong together.
 - Rain hour by hour (CSI at 1 / 3 days ahead): hourly middle of all models, scaled to the day's amount 0.46 / 0.36, before (hours of one model) 0.39 / 0.31, best match 0.42 / 0.29. Overseas the same order.
 - Radar against rain reports of 652 European airports, 26 to 27 December: RainViewer 0.37, OPERA reflectivity 0.36, OPERA rain rate 0.32 (misses light rain and snow). So RainViewer stays first (fresher, 15 KB a picture instead of 100 or more), OPERA is the second source: by hand on the map, by itself when RainViewer fails.
 - RainViewer's pictures were 3 to 6 minutes older than their time says; the app counts 5.
 - Extra models (JMA, CMA) did not help. Open-Meteo has no regional model for South America, Africa or Southeast Asia.
+
+**What the tests for 2.2 said** (December 2026; 15 German stations, 10 to 14 days in each season, forecasts one day ahead, measured sunshine and rain)
+- Symbols: the middle of the models' weather codes was badly wrong (sun for cloudy or the other way round) in 11.4 % of the hours of daylight, their mean cloud cover with the limits 50 and 85 % in 3.6 %. Measured sunshine per symbol: 87, 53 and 12 % of the time. The day's symbol from its hours of daylight: 0.7 % badly wrong.
+- Chance of rain per hour (Brier skill): ensembles 0.40, share of the seven models that see rain 0.46, the mean of both 0.50 (April only). For a whole day the highest hour is far too low (0.47); the share of models with 0.1, 0.3 and 1 mm, read off with a curve that flattens with the days ahead, reaches 0.72, 0.62, 0.41 and 0.11 for 1, 3, 5 and 7 days.
+- Gusts: best match 5.3 km/h mean error, the mean of four models 5.9 and much too weak in storms, so gusts stay with best match.
+- `tools/probe/record.py` keeps all answers of a moment, `tools/test/same.py` plays them back and compares page and widget line by line.
 
 **What the tests for 2.0 said** (December 2026)
 - Temperature at 101 Austrian stations, 12 days: Open-Meteo at the station's height 0.8° to 1.5° mean error, worst in narrow valleys. On free summits a part of the free air (soundings of the model) helps, in high valleys at the same height it hurts, so `land.js` measures how free a place stands.

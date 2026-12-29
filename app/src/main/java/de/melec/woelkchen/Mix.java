@@ -159,9 +159,9 @@ final class Mix {
     }
 
     /** The symbol of a day from its hours. h: {local hour, mm, cloud cover, 1 at night}, kinds: their symbols, kind: what the models say about the whole day. */
-    static String day(double[][] h, String[] kinds, String kind) {
+    static String day(double[][] h, String[] kinds, String kind, int lead) {
         if (h.length == 0) return kind;
-        if (!dry(kind)) for (int i = 0; i < h.length; i++) if (!dry(kinds[i]) && h[i][1] >= 0.1 && h[i][0] >= 6 && h[i][0] < 22) return kind;
+        if (!dry(kind)) for (int i = 0; i < h.length; i++) if (!dry(kinds[i]) && h[i][1] >= 0.1 && (lead > 2 || h[i][0] >= 6 && h[i][0] < 22)) return kind;
         int light = 0;
         for (double[] x : h) if (x[3] < 0.5) light++;
         int n = 0, fog = 0, c = 0;

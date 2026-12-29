@@ -55,6 +55,9 @@ def file():
     tap(p,'#prof',True); time.sleep(2); shot('scrub'); sh('input','swipe','500','500','800','560','400'); time.sleep(2); shot('turned')
 def sheet_and_back():
     p=Page(); grabT(p); tap(p,'#pick',True); time.sleep(8); shot('sheet'); say('nav hidden',p.js("document.body.classList.contains('covered')")); sh('input','keyevent','4'); time.sleep(1.5); say('sheet closed by back',p.js("__T.document.querySelector('#sheet').hidden"),'tab',p.js('document.body.dataset.tab')); sh('input','keyevent','4'); time.sleep(1.5); say('then tab',p.js('document.body.dataset.tab'))
+def history():
+    p=Page(); p.js("App.go('home')"); p.until("App.F&&(W.peek('y:'+W.pk(App.place()))||{}).list",60,'clouds of the last day'); time.sleep(2); p.js("document.querySelector('#hours').closest('.card').scrollIntoView({block:'start'});0"); time.sleep(1); shot('hours'); w,h=[int(x) for x in re.findall(r'\d+',sh('wm','size'))[:2]]; r=p.js("(()=>{const r=document.querySelector('#hours').getBoundingClientRect();return (r.top+60)*devicePixelRatio})()"); sh('input','swipe',str(int(w*.2)),str(int(r)),str(int(w*.9)),str(int(r)),'250'); time.sleep(1.5); shot('hours_back'); say('scrolled from now by',p.js("Math.round(document.querySelector('#hours').scrollLeft-document.querySelector('#hours').dataset.now)")); p.js("document.querySelector('#daily').scrollIntoView({block:'start'});0"); time.sleep(1); tap(p,'.day[data-day=\\"1\\"]'); time.sleep(1.5); shot('days')
+    p.js("App.go('tour')"); time.sleep(1); grabT(p); p.until(f"{t}.M.sees.length>4",60,'pictures of the last day in the Tour'); say(p.js(f"(()=>{{const a=performance.now();{t}.setTime(Math.floor(Date.now()/36e5)-6);return Math.round(performance.now()-a)+' ms, '+__T.document.querySelector('#t2').textContent+' | '+__T.document.querySelector('#cloudline').textContent}})()")); time.sleep(2); shot('tour_back'); tap(p,'#nowB',True); time.sleep(1.5); say('now again:',p.js("__T.document.querySelector('#nowB').hidden"),p.js("__T.document.querySelector('#t2').textContent"))
 def restart():
     sh('am','start','-S','-W','-n',P+'/.MainActivity'); p=Page(); p.until("window.App&&App.F",40,'forecast'); p.js("App.go('tour')"); time.sleep(1); p.until(f"{T}&&{T}.__tour",20,'frame'); grabT(p); p.until(f"{t}.R&&{t}.R.q&&__T.document.querySelector('#wait').hidden",40,'last tour back from the phone memory'); time.sleep(2); say(info(p)); shot('again')
 def offline():
@@ -62,7 +65,7 @@ def offline():
 def satellite():
     p=Page(); p.js("App.go('radar')"); p.until('window.Radar&&Radar.map',30,'map'); time.sleep(3); tap(p,'#radarMode [data-m=sat]'); p.until("Radar.frames.length&&Radar.frames.every(f=>f.im)",70,'satellite pictures'); time.sleep(2); shot('sat'); say(p.js("document.querySelector('#mapPanel').innerText.replace(/\\n/g,' ')"))
 M=open('tools/phone/mode.txt').read().split()
-for f in(opening,file,sheet_and_back,restart,offline,satellite,mapy):
+for f in(opening,history,file,sheet_and_back,restart,offline,satellite,mapy):
     if f.__name__ in M or 'all' in M: step(f)
 say('\nmemory',re.findall(r'TOTAL PSS:\s+\d+|Graphics:\s+\d+',sh('dumpsys','meminfo',P)))
 say('crashes:',[l for l in adb('logcat','-d').split('\n') if 'FATAL EXCEPTION' in l][:5])

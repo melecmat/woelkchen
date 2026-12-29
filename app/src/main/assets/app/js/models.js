@@ -27,7 +27,7 @@
     return { p, at: a.at, tz: a.d.timezone, off, t, iso: h.time, days: y.time, ms };
   }
   // the day's symbol by the same rule as in the forecast: from the hours of this model
-  function symbol(x, i) { const c = x.H.cloud_cover, r = x.H.precipitation, hs = []; D.iso.forEach((t, k) => { if (!t.startsWith(D.days[i]) || !c || c[k] == null) return; const hr = +t.slice(11, 13), mm = (r && r[k]) || 0; hs.push({ hr, mm, cloud: c[k], night: hr < 8 || hr > 17, kind: mm >= 0.1 ? 'rain' : 'cloudy' }); }); return root.Mix.day(hs, kindOf(x.code[i] != null ? x.code[i] : x.mm[i] >= 1 ? 61 : 2)); }
+  function symbol(x, i) { const c = x.H.cloud_cover, r = x.H.precipitation, hs = []; D.iso.forEach((t, k) => { if (!t.startsWith(D.days[i]) || !c || c[k] == null) return; const hr = +t.slice(11, 13), mm = (r && r[k]) || 0; hs.push({ hr, mm, cloud: c[k], night: hr < 8 || hr > 17, kind: mm >= 0.1 ? 'rain' : 'cloudy' }); }); return root.Mix.day(hs, kindOf(x.code[i] != null ? x.code[i] : x.mm[i] >= 1 ? 61 : 2), i - Math.max(0, D.days.indexOf(dayKey(now(), D.tz)))); }
   const align = (ta, a, tb) => { const i = {}; ta.forEach((x, k) => { i[x] = k; }); return tb.map((x) => (i[x] == null ? null : a[i[x]])); };
 
   function render() {

@@ -48,9 +48,9 @@
     return Math.round(Math.max(ok(most) ? most : 0, 100 * (f(s) - f(0) * (1 - s))));
   }
   /* The symbol of a day comes from the hours that are shown for it. hs: {kind, cloud, night, hr (local hour), mm}; kind: what the models say about the whole day.
-     Rain counts when it falls between 6 and 22 h, otherwise the sky between sunrise and sunset does. */
-  function day(hs, kind) {
-    const dry = (k) => k === 'clear' || k === 'partly' || k === 'cloudy' || k === 'fog'; if (!hs.length) return kind; if (!dry(kind) && hs.some((x) => !dry(x.kind) && x.mm >= 0.1 && x.hr >= 6 && x.hr < 22)) return kind;
+     Rain counts when it falls between 6 and 22 h (from the third day on at any hour, nobody knows the hour that early), otherwise the sky between sunrise and sunset does. */
+  function day(hs, kind, lead) {
+    const dry = (k) => k === 'clear' || k === 'partly' || k === 'cloudy' || k === 'fog'; if (!hs.length) return kind; if (!dry(kind) && hs.some((x) => !dry(x.kind) && x.mm >= 0.1 && (lead > 2 || (x.hr >= 6 && x.hr < 22)))) return kind;
     let L = hs.filter((x) => !x.night); if (!L.length) L = hs.filter((x) => x.hr >= 9 && x.hr < 16); if (L.length && L.filter((x) => x.kind === 'fog').length * 2 >= L.length) return 'fog'; const c = mean(L.map((x) => x.cloud)); return c == null ? (dry(kind) ? kind : 'cloudy') : sky(c);
   }
   // What was learned, for a forecast "days" ahead: in between the leads that were checked.
