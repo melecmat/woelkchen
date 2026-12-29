@@ -13,8 +13,10 @@ W=[('2026-04-05','2026-04-14'),('2026-07-05','2026-07-14'),('2026-10-05','2026-1
 M='ecmwf_aifs025_single,ecmwf_ifs025,icon_seamless,ukmo_seamless,gfs_seamless,meteofrance_seamless,gem_seamless,best_match'
 json.dump(dict(S=S,W=W,M=M.split(',')),open(O+'plan.json','w'))
 la=','.join(str(s[0]) for s in S); lo=','.join(str(s[1]) for s in S)
+LEAD=[1,3,5,7]
 for k,(a,b) in enumerate(W):
-    for v in('weather_code','cloud_cover','cloud_cover_low','cloud_cover_mid','cloud_cover_high','precipitation','precipitation_probability','wind_gusts_10m'):
-        r=get(f'https://previous-runs-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&timezone=GMT&hourly={v}_previous_day1&models={M}&start_date={a}&end_date={b}',f'pr_{k}_{v}.json'); say(k,v,r and len(r)); time.sleep(12)
-    for i,s in enumerate(S): get(f'https://api.brightsky.dev/weather?lat={s[0]}&lon={s[1]}&max_dist=12000&date={a}&last_date={b}T23:00&tz=UTC',f'bs_{k}_{i}.json')
-get('https://api.open-meteo.com/v1/forecast?latitude=28.2366&longitude=-16.8408&timezone=GMT&past_days=2&forecast_days=7&hourly=weather_code,cloud_cover,precipitation,precipitation_probability,wind_gusts_10m&daily=weather_code,precipitation_probability_max,precipitation_sum&models='+M,'here.json')
+    v=','.join(f'{x}_previous_day{l}' for x in('precipitation','cloud_cover') for l in LEAD[1:])
+    r=get(f'https://previous-runs-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&timezone=GMT&hourly={v}&models={M}&start_date={a}&end_date={b}',f'far_{k}.json'); say(k,r and len(r)); time.sleep(15)
+    if 'all' in sys.argv:
+        for v in('weather_code','cloud_cover','precipitation','wind_gusts_10m'): get(f'https://previous-runs-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&timezone=GMT&hourly={v}_previous_day1&models={M}&start_date={a}&end_date={b}',f'pr_{k}_{v}.json'); time.sleep(12)
+        for i,s in enumerate(S): get(f'https://api.brightsky.dev/weather?lat={s[0]}&lon={s[1]}&max_dist=12000&date={a}&last_date={b}T23:00&tz=UTC',f'bs_{k}_{i}.json')
