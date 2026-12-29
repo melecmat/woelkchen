@@ -1,14 +1,16 @@
 # Wölkchen
 
-Android weather app with a small cloud who lives in the forecast. Built by GitHub Actions on push to this branch;
-the signed APK lands on the `woelkchen-apk` branch.
+Android weather app with a small cloud who lives in the forecast. GitHub Actions builds every push to this branch;
+the **unsigned** APK lands on the branch `android-apk`. It is signed elsewhere: the key is not in this repository and must never be.
 
 **The page** (`app/src/main/assets/app/js`)
 - `core.js` texts (en, de, cs), data, next two hours · `ui.js` forecast, search, settings, position · `models.js` comparison, "who was right", "how the mix works" · `radar.js` map
 - `mix.js` the Wölkchen mix (learns from 30 days) · `learn.js` measurements and past forecasts · `flow.js` how the rain moves · `rain.js` + `rainworker.js` radar pictures to amounts and to our own forecast, from RainViewer, from Europe's official radar (`opera.js`) or, without any radar, from satellites (LibreWXR)
+- `tour/` the Tour tab, a page of its own in a frame: `land.js` heights from Mapterhorn (AWS terrain tiles when that fails) and names for any area · `live.js` MET Norway, Open-Meteo and what stations just measured · `model.js` temperature, wind, rain and clouds at any height, no browser needed · `cloud.js` clouds in 3D · `app.js` picture, tours, panel. It talks to the app with `parent.onTour(…)` and `window.onHost(…)`, see `ui.js`
 - `scene.js` animated landscape · `cloud.js` the cloud on its own layer, and what it does when tapped
 
 **The phone side** (`app/src/main/java`)
+- `MainActivity` takes shared links and GPX files, `MapySheet` opens a Mapy.cz link and presses the site's own Export
 - `WeatherWidget` + `WidgetPainter`, `Alerts` (rain notifications), `Locator`, `Words` (languages)
 - `Weather` (small forecast for both) with `Mix`, `WorldRadar`, `Opera`, `Flow`: the same rules as `ui.js` (blend), `mix.js`, `rain.js`, `opera.js`, `flow.js`. **Change both sides together.**
 
@@ -22,7 +24,7 @@ the signed APK lands on the `woelkchen-apk` branch.
 - `tools/test/jvm` draws the widget on a normal computer at thousands of sizes and looks for overlapping words; compares mix and radar with the page; `TryOpera` + `opera_test.js` do the same for Europe's radar
 - `tools/test/mix_test.js` and `flow_test.js` how good are mix and rain forecast? (needs recorded data from `tools/data`)
 
-**GitHub Actions minutes are limited** in this private repo (they ran out in December 2026): the virtual phone takes about 20 minutes a run, a build 2, collecting data up to 12. Test locally first (`ui.py`, `web.py` in Chromium, `jvm`), then start the virtual phone once, at the end.
+**Tests in GitHub Actions** (free, the repository is public): a push that touches the page or `tools/probe` runs `tools/test/tour.py` against the live services for ten places, results on branch `probe`; one that touches `tools/phone` tries the Tour on a virtual phone, results on branch `phone`.
 
 Test results, December 2026. Temperature, 150 days, 9 places, 1 to 7 days ahead, mean error: mix 1.29°, mean of five models 1.40°, Open-Meteo best match 1.60°.
 Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Central Europe (CSI, against "nothing moves"): 10 min 0.72 / 0.59, 30 min 0.51 / 0.39, 60 min 0.38 / 0.30.
@@ -34,5 +36,10 @@ Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Cent
 - RainViewer's pictures were 3 to 6 minutes older than their time says; the app counts 5.
 - Extra models (JMA, CMA) did not help. Open-Meteo has no regional model for South America, Africa or Southeast Asia.
 
-Data: Open-Meteo (CC BY 4.0, free for non-commercial use), Deutscher Wetterdienst, Bright Sky, EUMETNET OPERA (CC BY 4.0), LibreWXR (CC BY 4.0), RainViewer (personal use), Iowa Environmental Mesonet, OpenFreeMap / OpenMapTiles / OpenStreetMap.
+**What the tests for 2.0 said** (December 2026)
+- Temperature at 101 Austrian stations, 12 days: Open-Meteo at the station's height 0.8° to 1.5° mean error, worst in narrow valleys. On free summits a part of the free air (soundings of the model) helps, in high valleys at the same height it hurts, so `land.js` measures how free a place stands.
+- Between the points that are asked the error grows from 1.3° to 1.6°, so a tour asks along its way. Measurements bring back 0.1° on a normal day and more than 1° on days with cold air in the valleys (Ötztal, 29 December: 2.3° to 1.2°, each station predicted without itself).
+- Bottom of the clouds against 26 airports: 76 % within 300 m on islands, 46 % in Central Europe, 37 % in Alpine valleys.
+
+Data: MET Norway (CC BY 4.0), Mapterhorn and Terrain Tiles on AWS, GeoSphere Austria, Lawinenwarndienst Tirol, MeteoSwiss, ČHMÚ, Aviation Weather Center, Waymarked Trails, EUMETSAT, NASA GIBS, Open-Meteo (CC BY 4.0, free for non-commercial use), Deutscher Wetterdienst, Bright Sky, EUMETNET OPERA (CC BY 4.0), LibreWXR (CC BY 4.0), RainViewer (personal use), Iowa Environmental Mesonet, OpenFreeMap / OpenMapTiles / OpenStreetMap.
 Fonts: Fredoka and Nunito (SIL OFL). Map library: MapLibre GL JS (BSD).

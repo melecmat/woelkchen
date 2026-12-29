@@ -44,6 +44,8 @@
     // (how far they reach was fitted on 92 Austrian stations over 12 days: 25 km, and 1000 m of height count like 90 km)
     const W0 = 1 / (25e3 ** 2), near = (q, x, y, z) => 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + ((q.z - z) * 90) ** 2 + 4e7), corr = (x, y, z, skip) => { let s = W0, r = 0; for (const q of st) { if (q === skip) continue; const g = near(q, x, y, z); s += g; r += g * q.d; } return r / s; };
     const tobs = st.length ? st.reduce((a, s) => a + s.h, 0) / st.length : 0, fade = (t) => (st.length ? Math.exp(-Math.abs(t - tobs) / 12) : 0);
+    // a thermometer that disagrees strongly with all its neighbours stands in the sun, in a cold hole or is broken
+    if (st.length >= 8) { const odd = new Set(st.filter((s) => Math.abs(s.t - s.m - corr(s.x, s.y, s.z, s)) > 5.5)); if (odd.size && odd.size < st.length / 4) for (let i = st.length - 1; i >= 0; i--) if (odd.has(st[i])) st.splice(i, 1); }
     let e0 = 0, e1 = 0; st.forEach((s) => { s.loo = s.m + corr(s.x, s.y, s.z, s); e0 += Math.abs(s.t - s.m); e1 += Math.abs(s.t - s.loo); });
     const err = { n: st.length, raw: e0 / (st.length || 1), loo: e1 / (st.length || 1) };
 

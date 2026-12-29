@@ -44,7 +44,7 @@ def opening():
     p.js("App.go('tour')"); p.until(f"{T}&&{T}.__tour",20,'frame'); grabT(p); p.until(f"{t}.M&&__T.document.querySelector('#wait').hidden",90,'Tour shows weather'); p.until(f"{t}.wx.full",50,'everything there'); time.sleep(2); shot('tour'); say(info(p)); say(p.js(f"JSON.stringify({t}.M.st.map(s=>[s.name,s.z,s.t,+s.m.toFixed(1)]))"))
     say('pictures in 3 s while turning',p.js(f"new Promise(ok=>{{let n=0;const a=performance.now(),k=__T.__tour,f=()=>{{n++;k.draw();performance.now()-a<3000?__T.requestAnimationFrame(f):ok(n)}};f()}})")); say('step in time takes ms',p.js(f"(()=>{{const a=performance.now();for(let i=1;i<6;i++){t}.setTime({t}.S.start+1);return Math.round((performance.now()-a)/5)}})()"))
 def mapy():
-    p=Page(); grabT(p); u='https://mapy.com/en/turisticka?planovani-trasy&rc='+pack([(50.0733,17.3056),(50.0831,17.2311)]); say(u); sh('am','start','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',f"'Tour {u}'".replace('&','\\&'),'-n',P+'/.MainActivity'); time.sleep(7); shot('mapy'); ok=p.until(f"{t}.R&&{t}.R.q&&__T.document.querySelector('#wait').hidden",75,'tour from the link'); time.sleep(3); shot('mapy_after')
+    p=Page(); grabT(p); u='https://mapy.com/en/turisticka?planovani-trasy&rc='+pack([(50.0733,17.3056),(50.0831,17.2311)]); say(u); sh('am','start','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',f"'Tour {u}'",'-n',P+'/.MainActivity'); time.sleep(7); shot('mapy'); ok=p.until(f"{t}.R&&{t}.R.q&&__T.document.querySelector('#wait').hidden",75,'tour from the link'); time.sleep(3); shot('mapy_after')
     if not ok: sh('input','keyevent','4'); time.sleep(6); shot('mapy_closed')
     p.until(f"{t}.wx.full",50,'everything there'); time.sleep(1); say(info(p)); shot('mapy_tour')
 def file():
@@ -60,6 +60,6 @@ def offline():
     sh('svc','wifi','disable'); sh('svc','data','disable'); time.sleep(3); sh('am','start','-S','-W','-n',P+'/.MainActivity'); time.sleep(6); p=Page(); p.js("App.go('tour')"); time.sleep(1); p.until(f"{T}&&{T}.__tour",20,'frame'); grabT(p); p.until(f"{t}.R&&{t}.R.q",60,'tour without network'); time.sleep(3); shot('offline'); say(p.js("__T.document.querySelector('#t2').innerText")); sh('svc','wifi','enable'); sh('svc','data','enable'); time.sleep(8)
 def satellite():
     p=Page(); p.js("App.go('radar')"); p.until('window.Radar&&Radar.map',30,'map'); time.sleep(3); tap(p,'#radarMode [data-m=sat]'); p.until("Radar.frames.length&&Radar.frames.every(f=>f.im)",70,'satellite pictures'); time.sleep(2); shot('sat'); say(p.js("document.querySelector('#mapPanel').innerText.replace(/\\n/g,' ')"))
-for f in(opening,mapy,file,sheet_and_back,restart,offline,satellite): step(f)
+for f in(opening,file,sheet_and_back,restart,offline,satellite,mapy): step(f)
 say('\nmemory',re.findall(r'TOTAL PSS:\s+\d+|Graphics:\s+\d+',sh('dumpsys','meminfo',P)))
 say('crashes:',[l for l in adb('logcat','-d').split('\n') if 'FATAL EXCEPTION' in l][:5])
