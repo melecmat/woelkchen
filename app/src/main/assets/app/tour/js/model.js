@@ -56,7 +56,7 @@
     const ceil = have.length ? st.filter((s) => s.ceil > 0).map((s) => ({ x: s.x, y: s.y, h: s.h, name: s.name, obs: s.ceil, m: mean(sky(s.h).air, s.x, s.y, 9e3, 'b') })) : [];
     ceil.forEach((c) => { c.d = Math.max(-1200, Math.min(1200, c.obs - c.m)); });
     // What was seen, minus what the models had said for that moment. On islands in the trade wind that helps for a day, elsewhere for some hours (both fitted on 12 days).
-    const isle = w.sea && Math.abs(la0) < 42, last = (t, t0) => { const h = Math.abs(t - t0); return isle ? (0.5 + 0.5 * Math.exp(-h / 5)) * Math.max(0, Math.min(1, 1 - (h - 24) / 36)) : Math.exp(-((h / 4.4) ** 2)); }, NG = 24;
+    const isle = w.isle, last = (t, t0) => { const h = Math.abs(t - t0); return isle ? (0.5 + 0.5 * Math.exp(-h / 5)) * Math.max(0, Math.min(1, 1 - (h - 24) / 36)) : Math.exp(-((h / 4.4) ** 2)); }, NG = 24;
     let see = null; const raw = (x, y, t) => { const v = sky(t); return [mean(v.low, x, y, 5e3, 'c'), mean(v.low, x, y, 5e3, 'h'), mean(v.air, x, y, 9e3, 'b'), mean(v.air, x, y, 9e3, 'o')]; };
     if (w.seen && low.length && have.length) {
       const q = w.seen, h = q.half, dl = new Float32Array(NG * NG), dh = new Float32Array(NG * NG), dt = new Float32Array(NG * NG), blind = []; let said = 0;
