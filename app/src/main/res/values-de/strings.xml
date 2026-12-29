@@ -2,4 +2,5 @@
 <resources>
     <string name="widget_name">Wölkchen-Wetter</string>
     <string name="widget_desc">Wetter jetzt, die nächsten Stunden und wann es regnet, mit kleiner Wolke.</string>
+    <string name="share_route">Wetter entlang der Tour</string>
 </resources>

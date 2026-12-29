@@ -45,7 +45,7 @@ final class Bridge {
     @JavascriptInterface
     public void http(String id, String url) {
         String h = url == null || !url.startsWith("https://") ? null : Uri.parse(url).getHost();
-        boolean known = h != null && (h.endsWith(".open-meteo.com") || h.equals("api.brightsky.dev") || h.equals("mesonet.agron.iastate.edu"));
+        boolean known = h != null && (h.endsWith(".open-meteo.com") || h.equals("api.brightsky.dev") || h.equals("mesonet.agron.iastate.edu") || h.equals("api.met.no") || h.equals("aviationweather.gov") || h.equals("hiking.waymarkedtrails.org"));
         new Thread(() -> {
             boolean ok = false;
             String body;
@@ -193,6 +193,41 @@ final class Bridge {
     @JavascriptInterface
     public boolean testAlert() {
         return Alerts.test(a);
+    }
+
+    /** Tour: a route from a Mapy.cz link. The map site opens in view and its own export hands over the GPX. */
+    @JavascriptInterface
+    public void mapy(String url, String hint, String close) {
+        String h = url == null || !url.startsWith("https://") ? "" : String.valueOf(Uri.parse(url).getHost());
+        if (h.equals("mapy.com") || h.equals("mapy.cz") || h.endsWith(".mapy.com") || h.endsWith(".mapy.cz")) a.runOnUiThread(() -> new MapySheet(a, url, hint, close).show());
+    }
+
+    /** Text from the clipboard, only read when somebody presses "Paste link". */
+    @JavascriptInterface
+    public void paste() {
+        a.runOnUiThread(() -> {
+            String t = "";
+            android.content.ClipboardManager m = a.getSystemService(android.content.ClipboardManager.class);
+            android.content.ClipData d = m == null ? null : m.getPrimaryClip();
+            if (d != null && d.getItemCount() > 0) t = String.valueOf(d.getItemAt(0).coerceToText(a));
+            a.push("text", t.length() > 200000 ? "" : t);
+        });
+    }
+
+    /** The page is up and takes shared routes. */
+    @JavascriptInterface
+    public void ready() {
+        a.pageReady();
+    }
+
+    static byte[] all(java.io.InputStream in, int max) throws java.io.IOException {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[16384];
+        for (int n; (n = in.read(b)) > 0; ) {
+            o.write(b, 0, n);
+            if (o.size() > max) throw new java.io.IOException("too big");
+        }
+        return o.toByteArray();
     }
 
     @JavascriptInterface

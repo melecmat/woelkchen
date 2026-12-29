@@ -8,8 +8,8 @@ android {
         applicationId 'de.melec.woelkchen'
         minSdk 30
         targetSdk 35
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '2.0'
     }
 
     // The release leaves here unsigned. It is signed afterwards with a key that is not in this repository.

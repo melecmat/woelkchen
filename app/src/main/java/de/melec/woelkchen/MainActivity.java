@@ -32,6 +32,10 @@ public class MainActivity extends Activity {
     private WebView web;
     private Answer waiting;
     private boolean ready;
+    private static final int PICK = 7;
+    private android.webkit.ValueCallback<Uri[]> chooser;
+    private boolean page;
+    private final java.util.ArrayList<String> shared = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -68,6 +72,20 @@ public class MainActivity extends Activity {
                 insets(getWindow().getDecorView().getRootWindowInsets());
             }
         });
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (chooser != null) chooser.onReceiveValue(null);
+                chooser = cb;
+                try { // GPX has no common type, so all files are shown
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK);
+                } catch (ActivityNotFoundException e) {
+                    chooser = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(this), "Native");
         FrameLayout f = new FrameLayout(this);
         f.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -82,6 +100,68 @@ public class MainActivity extends Activity {
         setContentView(f);
         web.loadUrl(START);
         Alerts.sync(getApplicationContext());
+        if (b == null) shared(getIntent());
+    }
+
+    // ---------------------------------------------------------------- routes that other apps share
+
+    /** Goes to the page as soon as it listens. */
+    void push(String what, Object value) {
+        String v = value instanceof org.json.JSONObject ? value.toString() : org.json.JSONObject.quote(String.valueOf(value));
+        runOnUiThread(() -> {
+            String c = "onNative('" + what + "'," + v + ")";
+            if (page) js(c);
+            else shared.add(c);
+        });
+    }
+
+    void pageReady() {
+        runOnUiThread(() -> {
+            page = true;
+            for (String c : shared) js(c);
+            shared.clear();
+        });
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        shared(i);
+    }
+
+    private void shared(Intent i) {
+        if (i == null || i.getAction() == null) return;
+        Uri u = null;
+        if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
+        else if (Intent.ACTION_SEND.equals(i.getAction())) {
+            u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            String t = i.getStringExtra(Intent.EXTRA_TEXT);
+            if (u == null && t != null) push("text", t);
+        }
+        if (u != null && "content".equals(u.getScheme())) read(u);
+    }
+
+    private void read(Uri u) {
+        new Thread(() -> {
+            String name = "";
+            try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+            } catch (RuntimeException ignored) {
+            }
+            try (java.io.InputStream in = getContentResolver().openInputStream(u)) {
+                if (in == null) throw new java.io.IOException("empty");
+                push("gpx", new org.json.JSONObject().put("name", name).put("text", new String(Bridge.all(in, 20_000_000), java.nio.charset.StandardCharsets.UTF_8)));
+            } catch (Exception e) {
+                push("badfile", "");
+            }
+        }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent d) {
+        if (code != PICK || chooser == null) return;
+        chooser.onReceiveValue(result == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null);
+        chooser = null;
     }
 
     private void insets(WindowInsets i) {

@@ -3,4 +3,5 @@
     <string name="app_name">Wölkchen</string>
     <string name="widget_name">Wölkchen weather</string>
     <string name="widget_desc">Weather now, the next hours and when it rains, with a little cloud.</string>
+    <string name="share_route">Weather along the route</string>
 </resources>

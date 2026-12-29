@@ -2,4 +2,5 @@
 <resources>
     <string name="widget_name">Počasí Wölkchen</string>
     <string name="widget_desc">Počasí teď, příští hodiny a kdy začne pršet, s malým mráčkem.</string>
+    <string name="share_route">Počasí na trase</string>
 </resources>
