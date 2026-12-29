@@ -99,6 +99,85 @@ final class Mix {
         return n == 0 ? 0 : s / n;
     }
 
+    /* ---------- the same rules as sky, chance, dayChance and day in mix.js (there it says how they were checked) ---------- */
+
+    static String sky(double cloud) {
+        return cloud < 50 ? "clear" : cloud < 85 ? "partly" : "cloudy";
+    }
+
+    /** Chance of rain per hour. p: amounts as [model][hour], best: percent from the ensembles (NaN: unknown). */
+    static double[] chance(double[][] p, double[] best) {
+        int n = best.length;
+        double[] s = new double[n];
+        for (int i = 0; i < n; i++) {
+            int all = 0, wet = 0;
+            for (double[] m : p) {
+                if (Double.isNaN(m[i])) continue;
+                all++;
+                if (m[i] >= 0.1) wet++;
+            }
+            s[i] = all > 3 ? wet / (double) all : Double.NaN;
+        }
+        for (int k = 0; k < 2; k++) {
+            double[] o = new double[n];
+            for (int i = 0; i < n; i++) {
+                double v = s[i], w = 1;
+                for (int j = i - 1; j <= i + 1; j += 2) {
+                    if (j < 0 || j >= n || Double.isNaN(s[j])) continue;
+                    v += s[j] / 2;
+                    w += 0.5;
+                }
+                o[i] = v / w;
+            }
+            s = o;
+        }
+        double[] out = new double[n];
+        for (int i = 0; i < n; i++) {
+            double q = 73 * s[i] * s[i] + 16.6 * s[i] + 0.6;
+            out[i] = Double.isNaN(s[i]) ? best[i] : Math.floor((Double.isNaN(best[i]) ? q : (best[i] + q) / 2) + 0.5);
+        }
+        return out;
+    }
+
+    /** Chance of rain for a whole day. most: the highest chance of an hour, lead: days ahead. */
+    static double dayChance(double[] sums, double most, int lead) {
+        double[] a = known(sums);
+        if (a.length < 3) return most;
+        double s = 0;
+        for (double c : new double[]{0.1, 0.3, 1}) for (double x : a) if (x >= c) s += 1.0 / a.length / 3;
+        double l = Math.max(0, Math.min(6, lead - 1));
+        double f = curve(s, l) - curve(0, l) * (1 - s);
+        return Math.floor(Math.max(Double.isNaN(most) ? 0 : most, 100 * f) + 0.5);
+    }
+
+    private static double curve(double x, double l) {
+        return 1 / (1 + Math.exp(4.583 - 0.52 * l - (8.885 - 1.046 * l) * x));
+    }
+
+    private static boolean dry(String k) {
+        return "clear".equals(k) || "partly".equals(k) || "cloudy".equals(k) || "fog".equals(k);
+    }
+
+    /** The symbol of a day from its hours. h: {local hour, mm, cloud cover, 1 at night}, kinds: their symbols, kind: what the models say about the whole day. */
+    static String day(double[][] h, String[] kinds, String kind) {
+        if (h.length == 0) return kind;
+        if (!dry(kind)) for (int i = 0; i < h.length; i++) if (!dry(kinds[i]) && h[i][1] >= 0.1 && h[i][0] >= 6 && h[i][0] < 22) return kind;
+        int light = 0;
+        for (double[] x : h) if (x[3] < 0.5) light++;
+        int n = 0, fog = 0, c = 0;
+        double s = 0;
+        for (int i = 0; i < h.length; i++) {
+            if (light > 0 ? h[i][3] >= 0.5 : h[i][0] < 9 || h[i][0] >= 16) continue;
+            n++;
+            if ("fog".equals(kinds[i])) fog++;
+            if (Double.isNaN(h[i][2])) continue;
+            s += h[i][2];
+            c++;
+        }
+        if (n > 0 && fog * 2 >= n) return "fog";
+        return c == 0 ? dry(kind) ? kind : "cloudy" : sky(s / c);
+    }
+
     private static int wet(double[] a) {
         int n = 0;
         for (double x : a) if (x >= 0.1) n++;

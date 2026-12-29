@@ -41,6 +41,12 @@
     for (let k = 0; k < 2; k++) s = s.map((x, i) => { if (x == null) return null; let v = x, w = 1; for (const j of [i - 1, i + 1]) if (ok(s[j])) { v += s[j] / 2; w += 0.5; } return v / w; });
     return s.map((x, i) => { if (x == null) return ok(best[i]) ? best[i] : null; const q = 73 * x * x + 16.6 * x + 0.6; return Math.round(ok(best[i]) ? (best[i] + q) / 2 : q); });
   }
+  /* Chance of rain (0.2 mm or more) for a whole day. sums: amounts of the models, most: the highest chance of an hour, lead: days ahead.
+     Many hours with a small chance add up, so the highest hour alone was far too low (skill 0.47, this rule 0.72 for tomorrow and 0.41 five days ahead). */
+  function dayChance(sums, most, lead) {
+    const a = sums.filter(ok); if (a.length < 3) return ok(most) ? most : null; const s = mean([0.1, 0.3, 1].map((c) => a.filter((x) => x >= c).length / a.length)), L = Math.max(0, Math.min(6, lead - 1)), f = (x) => 1 / (1 + Math.exp(4.583 - 0.52 * L - (8.885 - 1.046 * L) * x));
+    return Math.round(Math.max(ok(most) ? most : 0, 100 * (f(s) - f(0) * (1 - s))));
+  }
   /* The symbol of a day comes from the hours that are shown for it. hs: {kind, cloud, night, hr (local hour), mm}; kind: what the models say about the whole day.
      Rain counts when it falls between 6 and 22 h, otherwise the sky between sunrise and sunset does. */
   function day(hs, kind) {
@@ -71,5 +77,5 @@
   function error(a, truth, from, to) { let s = 0, n = 0; for (let i = from; i < to; i++) if (ok(a[i]) && ok(truth[i])) { s += Math.abs(a[i] - truth[i]); n++; } return n > (to - from) * 0.5 ? s / n : null; }
   function rainDays(d, t) { let hit = 0, miss = 0, fake = 0, n = 0, off = 0; d.forEach((x, i) => { if (!ok(x) || !ok(t[i])) return; n++; off += Math.abs(x - t[i]); const a = x >= 1, b = t[i] >= 1; if (a && b) hit++; else if (b) miss++; else if (a) fake++; }); return n < d.length * 0.5 ? null : { n, hit, miss, fake, good: n - miss - fake, off: off / n }; }
 
-  const api = { LEADS, SHOWN, local, rain, sky, chance, day, POOL, SIMPLE, SPAN, learn, about, temp, past, daily, error, rainDays, mean, median, ok }; if (typeof module !== 'undefined') module.exports = api; else root.Mix = api;
+  const api = { LEADS, SHOWN, local, rain, sky, chance, dayChance, day, POOL, SIMPLE, SPAN, learn, about, temp, past, daily, error, rainDays, mean, median, ok }; if (typeof module !== 'undefined') module.exports = api; else root.Mix = api;
 })(typeof window === 'undefined' ? globalThis : window);

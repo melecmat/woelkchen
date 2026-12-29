@@ -1,6 +1,6 @@
 """Opens the app against the live services and keeps every answer (one .har.zip per place), so that the same moment can be played back later.
    record.py OUTDIR            on GitHub, records
-   record.py OUTDIR DIR        at home, plays back what is in DIR and takes pictures (add names to choose places)"""
+   record.py OUTDIR DIR        at home, plays back what is in DIR and takes pictures (add names to choose places; SHIFT=14: that many hours later)"""
 import asyncio,sys,json,os,time,threading,http.server,functools
 from playwright.async_api import async_playwright
 O=sys.argv[1]; D=sys.argv[2] if len(sys.argv)>2 else ''; ONLY=sys.argv[3:]; os.makedirs(O,exist_ok=True)
@@ -20,7 +20,7 @@ async def main():
             o=dict(viewport=dict(width=400,height=850),device_scale_factor=1.5,locale='de-DE',timezone_id=tz)
             if not D: o.update(record_har_path=f'{O}/{k}.har.zip',record_har_content='attach',record_har_url_filter='https://**/*')
             c=await b.new_context(**o); lines=[]; T.setdefault(k,time.time()); t0=time.time()
-            if D: await c.route_from_har(f'{D}/{k}.har.zip',url='https://**/*',not_found='abort'); await c.clock.install(time=T[k])
+            if D: await c.route_from_har(f'{D}/{k}.har.zip',url='https://**/*',not_found='abort'); await c.clock.install(time=T[k]+3600*float(os.environ.get('SHIFT','0')))
             g=await c.new_page(); g.on('console',lambda m:m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text and lines.append(m.text[:220])); g.on('pageerror',lambda e:lines.append('FEHLER '+str(e)[:200]+' '+str(e.stack)[:700]))
             await c.add_init_script(PREFS%json.dumps(dict(places=[dict(id=k,name=n,sub='',cc=cc,lat=la,lon=lo)],sel=k,lang=lang,model='mix'))); await g.goto('http://127.0.0.1:8139/app/index.html')
             try:

@@ -56,7 +56,7 @@ final class Weather {
     final List<Day> days = new ArrayList<>();
     Rain rain = new Rain();
 
-    private static final String HOURLY = "temperature_2m,precipitation_probability,precipitation,weather_code,is_day,snow_depth";
+    private static final String HOURLY = "temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,is_day,snow_depth";
     private static final String DAILY = "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max";
     static String apiModel(String id) {
         switch (id) {
@@ -90,7 +90,7 @@ final class Weather {
             c.setConnectTimeout(6000);
             c.setReadTimeout(url.contains("previous-runs") ? 40_000 : 10_000);
             c.setRequestProperty("Accept-Encoding", "gzip");
-            c.setRequestProperty("User-Agent", "Woelkchen/2.1 (Android; github.com/melecmat/woelkchen)");
+            c.setRequestProperty("User-Agent", "Woelkchen/2.2 (Android; github.com/melecmat/woelkchen)");
             int code = c.getResponseCode();
             if (code != 200) throw new IOException("HTTP " + code);
             InputStream in = c.getInputStream();
@@ -110,7 +110,7 @@ final class Weather {
 
     /** Loads the forecast; with {@code maxAge} > 0 a younger stored answer is used. Never throws: null when nothing is known. */
     static Weather load(Context c, Prefs.Place p, String model, long maxAge) {
-        File f = new File(c.getCacheDir(), String.format(Locale.ROOT, "v2_%.2f_%.2f_%s.json", p.lat, p.lon, model));
+        File f = new File(c.getCacheDir(), String.format(Locale.ROOT, "v3_%.2f_%.2f_%s.json", p.lat, p.lon, model));
         String s = null;
         long at = f.lastModified();
         if (f.exists() && System.currentTimeMillis() - at < maxAge) s = read(f);
@@ -127,7 +127,7 @@ final class Weather {
                         for (String id : Mix.POOL) all.append(all.length() > 0 ? "," : "").append(apiModel(id));
                         String ms = m != null ? m : all.toString();
                         main.put("alt", new JSONObject(get("https://api.open-meteo.com/v1/forecast?" + ll(p)
-                                + "&hourly=temperature_2m,precipitation,weather_code&daily=weather_code,precipitation_sum,temperature_2m_max,temperature_2m_min&forecast_days=7&models=" + ms)));
+                                + "&hourly=temperature_2m,precipitation,weather_code,cloud_cover&daily=weather_code,precipitation_sum,temperature_2m_max,temperature_2m_min&forecast_days=7&models=" + ms)));
                         main.put("altModels", ms);
                     } catch (Exception e) {
                         // best match alone is fine
@@ -183,15 +183,18 @@ final class Weather {
         JSONArray ht = h.getJSONArray("time"), dt = dy.getJSONArray("time");
         int nh = ht.length(), nd = dt.length(), start = 0;
         long[] t = new long[nh];
-        double[] temp = new double[nh], mm = new double[nh], code = new double[nh], shift = new double[nh], hi = new double[nd], lo = new double[nd], dcode = new double[nd];
+        double[] temp = new double[nh], mm = new double[nh], code = new double[nh], shift = new double[nh], cloud = new double[nh], prob = new double[nh], most = new double[nd], hi = new double[nd], lo = new double[nd], dcode = new double[nd];
         for (int i = 0; i < nh; i++) {
             t[i] = ms(ht.getString(i), off);
             if (t[i] <= now) start = i;
             temp[i] = d(h.getJSONArray("temperature_2m"), i);
             mm[i] = d(h.getJSONArray("precipitation"), i);
             code[i] = d(h.getJSONArray("weather_code"), i);
+            cloud[i] = d(h.optJSONArray("cloud_cover"), i);
+            prob[i] = d(h.optJSONArray("precipitation_probability"), i);
         }
         for (int i = 0; i < nd; i++) {
+            most[i] = d(dy.optJSONArray("precipitation_probability_max"), i);
             hi[i] = d(dy.getJSONArray("temperature_2m_max"), i);
             lo[i] = d(dy.getJSONArray("temperature_2m_min"), i);
             dcode[i] = d(dy.getJSONArray("weather_code"), i);
@@ -202,6 +205,7 @@ final class Weather {
                 temp[i] = or(d(ah.optJSONArray("temperature_2m"), i), temp[i]);
                 code[i] = or(d(ah.optJSONArray("weather_code"), i), code[i]);
                 mm[i] = or(d(ah.optJSONArray("precipitation"), i), mm[i]);
+                cloud[i] = or(d(ah.optJSONArray("cloud_cover"), i), cloud[i]);
             }
             for (int i = 0; i < nd; i++) {
                 double a = d(ad.optJSONArray("temperature_2m_max"), i), b = d(ad.optJSONArray("temperature_2m_min"), i);
@@ -213,6 +217,7 @@ final class Weather {
             }
         } else if (alt != null) {
             for (int i = 0; i < nd; i++) blend(alt, i, dt.getString(i), ht, t, now, learned, Mix.local(lat, lon), temp, mm, code, hi, lo, dcode, shift);
+            sky(alt, dt, ht, cloud, prob, most);
         }
 
         for (int i = start; i < nh && w.hours.size() < 25; i++) {
@@ -220,10 +225,9 @@ final class Weather {
             x.t = t[i];
             x.temp = temp[i];
             x.mm = mm[i];
-            x.kind = kind(code[i]);
-            if ("drizzle".equals(x.kind) && x.mm >= 0.6) x.kind = "rain";
+            x.kind = kind(code[i], mm[i], cloud[i]);
             x.night = d(h.getJSONArray("is_day"), i) < 0.5;
-            x.prob = (int) Math.round(nz(d(h.optJSONArray("precipitation_probability"), i)));
+            x.prob = (int) Math.round(nz(prob[i]));
             w.hours.add(x);
         }
         if (w.hours.isEmpty()) throw new JSONException("no hours");
@@ -238,8 +242,16 @@ final class Weather {
             x.t = m + 12 * 3600_000L;
             x.hi = hi[i];
             x.lo = lo[i];
-            x.kind = kind(dcode[i]);
-            x.prob = (int) Math.round(nz(d(dy.optJSONArray("precipitation_probability_max"), i)));
+            List<double[]> hs = new ArrayList<>();
+            List<String> ks = new ArrayList<>();
+            for (int q = 0; q < nh; q++) {
+                String s = ht.getString(q);
+                if (!s.startsWith(dt.getString(i))) continue;
+                hs.add(new double[]{Integer.parseInt(s.substring(11, 13)), mm[q], cloud[q], d(h.getJSONArray("is_day"), q) < 0.5 ? 1 : 0});
+                ks.add(kind(code[q], mm[q], cloud[q]));
+            }
+            x.kind = Mix.day(hs.toArray(new double[0][]), ks.toArray(new String[0]), kind(dcode[i]));
+            x.prob = (int) Math.round(nz(most[i]));
             if (w.days.isEmpty() && !dy.getJSONArray("sunrise").isNull(i)) {
                 rise = ms(dy.getJSONArray("sunrise").getString(i), off);
                 set = ms(dy.getJSONArray("sunset").getString(i), off);
@@ -253,7 +265,8 @@ final class Weather {
         double k = Math.min(1, Math.max(0, (now - t[start]) / 3_600_000.0)), sh = shift[start] + (shift[Math.min(nh - 1, start + 1)] - shift[start]) * k; // what the mix knows better
         w.temp = fresh && (alt == null || mix) ? cur.getDouble("temperature_2m") + sh : first.temp;
         w.feels = fresh ? cur.optDouble("apparent_temperature", w.temp - sh) + sh : w.temp;
-        w.kind = fresh ? kind(cur.optDouble("weather_code", 3)) : first.kind;
+        double over = cloud[start] + (cloud[Math.min(nh - 1, start + 1)] - cloud[start]) * k;
+        w.kind = fresh ? kind(cur.optDouble("weather_code", 3), 0.3, over) : first.kind;
         w.wind = cur.optDouble("wind_speed_10m", 0);
         w.night = rise > 0 ? now < rise - 25 * 60_000L || now > set + 25 * 60_000L : first.night;
         w.golden = rise > 0 && !w.night && (now < rise + 45 * 60_000L || now > set - 45 * 60_000L);
@@ -261,8 +274,8 @@ final class Weather {
     }
 
     /** One day of the Wölkchen mix. Same rules as blend() in assets/app/js/ui.js: temperature as learned (or the plain mean),
-     *  rain from the middle of all models. Where the default has a fine local model, it keeps today's rain, and without anything
-     *  learned also the temperature until tomorrow. */
+     *  rain from the middle of all models. Where the default has a fine local model, it keeps the temperature until tomorrow when
+     *  nothing was learned. */
     private static void blend(JSONObject alt, int day, String date, JSONArray ht, long[] t, long now, Mix learned, boolean fine,
                               double[] temp, double[] mm, double[] code, double[] hi, double[] lo, double[] dcode, double[] shift) throws Exception {
         JSONObject ah = alt.getJSONObject("hourly"), ad = alt.getJSONObject("daily");
@@ -275,7 +288,7 @@ final class Weather {
             double p = d(ad.optJSONArray("precipitation_sum_" + api), day), c = d(ad.optJSONArray("weather_code_" + api), day);
             if (!Double.isNaN(p) && !Double.isNaN(c)) ps.add(new double[]{p, c, m});
         }
-        if ((day > 0 || !fine) && ps.size() > 2 && !at.isEmpty()) {
+        if (ps.size() > 2 && !at.isEmpty()) {
             double[] a = new double[ps.size()], c = new double[ps.size()];
             double[][] hp = new double[a.length][at.size()], hc = new double[a.length][at.size()];
             for (int i = 0; i < a.length; i++) {
@@ -326,6 +339,34 @@ final class Weather {
         lo[day] = min;
     }
 
+    /** Clouds and the chance of rain in the mix: the mean of all models, and how many of them see rain. */
+    private static void sky(JSONObject alt, JSONArray dt, JSONArray ht, double[] cloud, double[] prob, double[] most) throws Exception {
+        JSONObject ah = alt.getJSONObject("hourly"), ad = alt.getJSONObject("daily");
+        int n = Mix.POOL.length, nh = cloud.length;
+        double[][] p = new double[n][nh];
+        double[] s = new double[nh];
+        int[] c = new int[nh];
+        for (int m = 0; m < n; m++) {
+            JSONArray cc = ah.optJSONArray("cloud_cover_" + apiModel(Mix.POOL[m])), r = ah.optJSONArray("precipitation_" + apiModel(Mix.POOL[m]));
+            for (int i = 0; i < nh; i++) {
+                double x = d(cc, i);
+                p[m][i] = d(r, i);
+                if (Double.isNaN(x)) continue;
+                s[i] += x;
+                c[i]++;
+            }
+        }
+        for (int i = 0; i < nh; i++) if (c[i] > 1) cloud[i] = s[i] / c[i];
+        System.arraycopy(Mix.chance(p, prob), 0, prob, 0, nh);
+        for (int i = 0; i < most.length; i++) {
+            double top = Double.NaN;
+            for (int q = 0; q < nh; q++) if (ht.getString(q).startsWith(dt.getString(i)) && !Double.isNaN(prob[q])) top = Double.isNaN(top) ? prob[q] : Math.max(top, prob[q]);
+            double[] sums = new double[n];
+            for (int m = 0; m < n; m++) sums[m] = d(ad.optJSONArray("precipitation_sum_" + apiModel(Mix.POOL[m])), i);
+            most[i] = Mix.dayChance(sums, or(top, most[i]), i);
+        }
+    }
+
     private static double or(double a, double b) {
         return Double.isNaN(a) ? b : a;
     }
@@ -342,6 +383,14 @@ final class Weather {
         c.set(Calendar.SECOND, 0);
         c.set(Calendar.MILLISECOND, 0);
         return c.getTimeInMillis();
+    }
+
+    /** The symbol of an hour: rain only with an amount, fog only with clouds, and without rain the cloud cover decides (Mix.sky). */
+    static String kind(double code, double mm, double cloud) {
+        String k = kind(code);
+        if (!Double.isNaN(cloud) && (Double.isNaN(code) || code <= 3 || (code == 45 || code == 48) && cloud < 50
+                || code >= 51 && code < 95 && !(mm >= 0.05))) return Mix.sky(cloud);
+        return "drizzle".equals(k) && mm >= 0.6 ? "rain" : k;
     }
 
     static String kind(double code) {
@@ -400,7 +449,7 @@ final class Weather {
                 // fall through to the model
             }
         }
-        File f = new File(c.getCacheDir(), String.format(Locale.ROOT, "v2_%.2f_%.2f_%s.json", p.lat, p.lon, model));
+        File f = new File(c.getCacheDir(), String.format(Locale.ROOT, "v3_%.2f_%.2f_%s.json", p.lat, p.lon, model));
         load(c, p, model, 14 * 60_000L);
         try {
             JSONObject j = new JSONObject(read(f));

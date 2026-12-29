@@ -43,13 +43,13 @@
         if (a != null && b != null) { x.hi = a; x.lo = b; x.src = want; } if (c != null) x.code = c; if (r != null) x.mm = r;
         for (const q of x.hs) { const k = ti[h.time[q.i]]; if (k == null) continue; const a1 = g(mh, 'temperature_2m', want, k), c1 = g(mh, 'weather_code', want, k), r1 = g(mh, 'precipitation', want, k), w1 = g(mh, 'wind_speed_10m', want, k), s1 = g(mh, 'cloud_cover', want, k); if (s1 != null) q.cloud = s1; if (a1 != null) q.temp = a1; if (c1 != null) q.code = c1; if (r1 != null) q.mm = r1; if (w1 != null) q.wind = w1; }
       }
-      if (want === 'mix') { const pr = Mix.chance(Mix.POOL.map((m) => hours.map((x) => { const k = ti[h.time[x.i]]; return k == null ? null : g(mh, 'precipitation', m, k); })), hours.map((x) => x.prob)); hours.forEach((x, i) => { x.prob = pr[i]; }); for (const x of days) { const v = x.hs.map((q) => q.prob).filter((q) => q != null); if (v.length) x.prob = Math.max(...v); } }
+      if (want === 'mix') { const pr = Mix.chance(Mix.POOL.map((m) => hours.map((x) => { const k = ti[h.time[x.i]]; return k == null ? null : g(mh, 'precipitation', m, k); })), hours.map((x) => x.prob)); hours.forEach((x, i) => { x.prob = pr[i]; }); for (const x of days) { const v = x.hs.map((q) => q.prob).filter((q) => q != null), i = di[x.key]; x.prob = Mix.dayChance(i == null ? [] : Mix.POOL.map((m) => g(md, 'precipitation_sum', m, i)), v.length ? Math.max(...v) : x.prob, x.i); } }
       /* One day of the mix. The same rules are in Weather.java: temperature as learned (or the plain mean), rain from the middle of all models.
-         Where the default has a fine local model (Mix.local), it keeps today's rain, and without anything learned also the temperature until tomorrow. */
+         Where the default has a fine local model (Mix.local), it keeps today's wind, and without anything learned also the temperature until tomorrow. */
       function blend(x, i) {
         const fine = Mix.local(p.lat, p.lon), all = x.i > 0 || !fine;
         const ps = Mix.POOL.map((m) => [m, g(md, 'precipitation_sum', m, i), g(md, 'weather_code', m, i)]).filter((q) => q[1] != null && q[2] != null); x.n = ps.length;
-        if (all && ps.length > 2) {
+        if (ps.length > 2) {
           const cs = ps.map((q) => q[2]).sort((a, b) => a - b), ks = x.hs.map((q) => ti[h.time[q.i]]); x.code = cs[(cs.length - 1) >> 1]; x.mm = Mix.median(ps.map((q) => q[1]));
           const row = (v) => ps.map((q) => ks.map((k) => g(mh, v, q[0], k))), r = Mix.rain(row('precipitation'), row('weather_code'), x.mm, !!WET[kindOf(x.code)]); x.hs.forEach((q, j) => { if (ks[j] == null || r.code[j] == null) return; q.code = r.code[j]; q.mm = r.mm[j]; });
         }
@@ -64,7 +64,8 @@
     }
     spread(days, ens, want === 'mix' ? learned : null, want === 'mix');
     days = days.filter((x) => x.i >= 0 && x.hi != null && x.lo != null); bend(hours, seen, p);
-    for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; if (x.gust != null && x.wind != null) x.gust = Math.max(x.gust, x.wind); } for (const x of days) x.kind = Mix.day(x.hs, kindOf(x.code));
+    for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; if (WET[x.kind] && x.kind !== 'thunder' && !(x.mm >= 0.05) && x.cloud != null) x.kind = Mix.sky(x.cloud); if (x.gust != null && x.wind != null) x.gust = Math.max(x.gust, x.wind * 1.25); /* mean and gusts may come from different models */ }
+    for (const x of days) { x.kind = Mix.day(x.hs, kindOf(x.code)); x.gust = Math.max(x.gust || 0, ...x.hs.map((q) => q.gust || 0)); x.wind = Math.max(0, ...x.hs.map((q) => q.wind || 0)) || x.wind; }
     const cur = d.current, fresh = t0 - toMs(cur.time, off) < 50 * 6e4; let hi = hours.findIndex((x) => x.t > t0) - 1; if (hi < 0) hi = 0; const hr = hours[hi] || hours[0];
     const nx = hours[hi + 1] || hr, sh = (hr.shift || 0) + ((nx.shift || 0) - (hr.shift || 0)) * Math.min(1, Math.max(0, (t0 - hr.t) / H)); // now: measured nearby and calculated, moved by what the mix knows better
     const sky = cloudAt(hours, t0), c = fresh ? { temp: want === 'mix' || want === 'best' ? cur.temperature_2m + sh : hr.temp, feels: cur.apparent_temperature + sh, code: cur.weather_code, kind: kindOf(cur.weather_code, sky), wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m, dir: cur.wind_direction_10m, hum: cur.relative_humidity_2m, pres: cur.pressure_msl } : Object.assign({}, hr);
@@ -148,7 +149,7 @@
   const CW = 54, BACK = 24, cap = (t) => t[0].toUpperCase() + t.slice(1);
 
   function hourly() {
-    const n0 = Math.min(BACK, F.hi), hs = F.hours.slice(F.hi - n0, F.hi + 49), cw = CW, W0 = hs.length * cw, H0 = 290, P0 = n0 * cw; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
+    const n0 = Math.min(BACK, F.hi), hs = F.hours.slice(F.hi - n0, F.hi + 49), cw = CW, W0 = hs.length * cw, H0 = 294, P0 = n0 * cw; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
     const mx = Math.max(2, ...hs.map((x) => x.mm || 0)); let s = '', pts = hs.map((x, i) => [X(i), Y(x.temp)]);
     const curve = (a, b) => { let path = `M${pts[a]}`; for (let i = a + 1; i <= b; i++) { const [p, q] = pts[i - 1], [c, d] = pts[i], m = (p + c) / 2; path += `C${m.toFixed(1)} ${q.toFixed(1)} ${m.toFixed(1)} ${d.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)}`; } return path; };
     hs.forEach((x, i) => {
@@ -161,10 +162,10 @@
       if (!old && x.prob != null) s += `<text x="${X(i)}" y="165" text-anchor="middle" class="${x.prob >= 20 ? 'w' : x.prob < 5 ? 'f' : ''}">${x.prob}%</text>`; if (h) s += `<text x="${X(i)}" y="${old ? 165 : 180}" text-anchor="middle" class="w">${mmTxt(x.mm)}</text>`;
       // Wind: the arrow flies with the wind, the bar shows mean (full) and gusts (light) on a fixed scale, so a windy day stands out
       const wv = is && F.cur.wind != null ? F.cur.wind : x.wind, gv = is && F.cur.gust != null ? Math.max(F.cur.gust, wv) : x.gust, wd = is && F.cur.dir != null ? F.cur.dir : x.dir; if (wv != null) { const top = Math.min(gv == null ? wv : gv, 90) / 90 * 46;
-        s += `<g transform="translate(${X(i)} 205) rotate(${(wd || 0) + 180}) scale(${(0.62 + Math.min(wv, 60) / 60 * 0.4).toFixed(2)})"><path d="M0 -10L6 7Q0 3 -6 7Z" fill="${gale(gv) ? GC[gale(gv)] : 'var(--soft)'}"/></g>${windBar(X(i), 270, 22, 46, wv, gv)}${gv == null ? '' : `<text class="${gale(gv) ? 'd' : ''}" x="${X(i)}" y="${(270 - Math.max(2, top) - 5).toFixed(1)}" text-anchor="middle">${num(gv)}</text>`}<text x="${X(i)}" y="285" text-anchor="middle">${num(wv)}</text>`; }
+        s += `<g transform="translate(${X(i)} 264) rotate(${(wd || 0) + 180}) scale(${(0.62 + Math.min(wv, 60) / 60 * 0.4).toFixed(2)})"><path d="M0 -10L6 7Q0 3 -6 7Z" fill="${gale(gv) ? GC[gale(gv)] : 'var(--soft)'}"/></g>${windBar(X(i), 248, 22, 46, wv, gv)}${gv == null ? '' : `<text class="${gale(gv) ? 'd' : ''}" x="${X(i)}" y="${(248 - Math.max(2, top) - 5).toFixed(1)}" text-anchor="middle">${num(gv)}</text>`}<text x="${X(i)}" y="287" text-anchor="middle">${num(wv)}</text>`; }
     });
     const g = Math.max(...hs.slice(n0, n0 + 25).map((x) => x.gust || 0)), path = (a, b, o) => (b > a ? `<path d="${curve(a, b)}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round" opacity="${o}"/>` : ''), line = (y) => `<path d="M0 ${y}H${W0}" stroke="var(--line)"/>`;
-    return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${g >= 40 ? `${cap(T('gustsTo'))} ${num(g)} km/h` : ''}</span></header><div class="scroll" id="hours" data-now="${P0}"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}">${P0 ? `<rect width="${P0}" height="${H0}" rx="16" fill="var(--fill)"/>` : ''}${line(148.5)}${line(270.5)}${path(0, n0, 0.55)}${path(n0, hs.length - 1, 1)}${s}</svg></div><p class="leg"><span><i style="background:var(--wet)"></i>${T('rainLeg')}</span><span><i style="background:linear-gradient(0deg,var(--whisk) 55%,color-mix(in srgb,var(--whisk) 42%,transparent) 0)"></i>${T('windLeg')}</span></p></section>`;
+    return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${g >= 40 ? `${cap(T('gustsTo'))} ${num(g)} km/h` : ''}</span></header><div class="scroll" id="hours" data-now="${P0}"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}">${P0 ? `<rect width="${P0}" height="${H0}" rx="16" fill="var(--fill)"/>` : ''}${line(148.5)}${line(248.5)}${path(0, n0, 0.55)}${path(n0, hs.length - 1, 1)}${s}</svg></div><p class="leg"><span><i style="background:var(--wet)"></i>${T('rainLeg')}</span><span><i style="background:linear-gradient(0deg,var(--whisk) 55%,color-mix(in srgb,var(--whisk) 42%,transparent) 0)"></i>${T('windLeg')}</span></p></section>`;
   }
 
   function daily() {
