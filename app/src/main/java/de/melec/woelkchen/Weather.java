@@ -226,6 +226,14 @@ final class Weather {
             x.temp = temp[i];
             x.mm = mm[i];
             x.kind = kind(code[i], mm[i], cloud[i]);
+            if (wet(x.kind) && !Double.isNaN(cloud[i])) {
+                String date = ht.getString(i).substring(0, 10);
+                int day = -1;
+                for (int q = 0; q < nd; q++) if (dt.getString(q).equals(date)) day = q;
+                double top = 0;
+                for (int q = 0; q < nh; q++) if (ht.getString(q).startsWith(date)) top = Math.max(top, nz(prob[q]));
+                if (!Mix.drops(prob[i], top, day >= 0 && wet(kind(dcode[day])))) x.kind = Mix.sky(cloud[i]);
+            }
             x.night = d(h.getJSONArray("is_day"), i) < 0.5;
             x.prob = (int) Math.round(nz(prob[i]));
             w.hours.add(x);

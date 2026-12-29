@@ -65,6 +65,7 @@
     spread(days, ens, want === 'mix' ? learned : null, want === 'mix');
     days = days.filter((x) => x.i >= 0 && x.hi != null && x.lo != null); bend(hours, seen, p);
     for (const x of hours) { x.kind = kindOf(x.code, x.cloud); if (x.kind === 'drizzle' && x.mm >= 0.6) x.kind = 'rain'; if (WET[x.kind] && x.kind !== 'thunder' && !(x.mm >= 0.05) && x.cloud != null) x.kind = Mix.sky(x.cloud); if (x.gust != null && x.wind != null) x.gust = Math.max(x.gust, x.wind * 1.25); /* mean and gusts may come from different models */ }
+    for (const d of days) { const w = !!WET[kindOf(d.code)], m = Math.max(0, ...d.hs.map((x) => x.prob || 0)); for (const x of d.hs) if (WET[x.kind] && x.t > t0 - H && x.cloud != null && !Mix.drops(x.prob, m, w)) x.kind = Mix.sky(x.cloud); }
     for (const x of days) { x.kind = Mix.day(x.hs, kindOf(x.code), x.i); x.gust = Math.max(x.gust || 0, ...x.hs.map((q) => q.gust || 0)); x.wind = Math.max(0, ...x.hs.map((q) => q.wind || 0)) || x.wind; }
     const cur = d.current, fresh = t0 - toMs(cur.time, off) < 50 * 6e4; let hi = hours.findIndex((x) => x.t > t0) - 1; if (hi < 0) hi = 0; const hr = hours[hi] || hours[0];
     const nx = hours[hi + 1] || hr, sh = (hr.shift || 0) + ((nx.shift || 0) - (hr.shift || 0)) * Math.min(1, Math.max(0, (t0 - hr.t) / H)); // now: measured nearby and calculated, moved by what the mix knows better
@@ -126,9 +127,9 @@
     const r = F.rain, nc = F.nc; if (!r) return ''; const snow = F.cur.temp <= 1 || F.kind === 'snow'; const lvl = r.level ? T(r.level) : '';
     const what = snow ? T('snow') : r.level === 'strong' ? T('heavy') : T('rain'); const mins = (t) => Math.max(1, Math.round((t - now()) / 6e4 / 5) * 5);
     let a, b = ''; if (r.state === 'dry') {
-      const nx = F.hours.find((x) => x.t > now() + 2 * H && WET[x.kind] && x.mm >= 0.1 && (x.prob == null || x.prob >= 20)), far = nx ? (nx.t - now()) / 864e5 : 99;
+      const nx = F.hours.find((x) => x.t > now() + 2 * H && WET[x.kind] && x.mm >= 0.05), far = nx ? (nx.t - now()) / 864e5 : 99;
       if (far > 7) { a = T('drySight'); b = T('drySub', { n: nd(Math.min(7, F.days.length)) }); }
-      else { const k = dayKey(nx.t, F.tz), same = k === F.days[0].key; a = T('dryTill', { t: same ? hm(nx.t, F.tz) : F.days[1] && k === F.days[1].key ? T('tomorrow').toLowerCase() + ' ' + hm(nx.t, F.tz) : far < 3 ? fmt(nx.t, F.tz, { weekday: 'short' }).replace('.', '') + ' ' + hm(nx.t, F.tz) : fmt(nx.t, F.tz, { weekday: 'long' }) }); const d = F.days.find((x) => x.key === k), p = Math.max(nx.prob || 0, far < 3 ? 0 : (d && d.prob) || 0); b = T('thenWet', { w: W.lang() === 'de' ? T(nx.kind) : T(nx.kind).toLowerCase() }) + (p ? ', ' + T('chance', { p }) : ''); }
+      else { const k = dayKey(nx.t, F.tz), same = k === F.days[0].key; a = T('dryTill', { t: same ? hm(nx.t, F.tz) : F.days[1] && k === F.days[1].key ? T('tomorrow').toLowerCase() + ' ' + hm(nx.t, F.tz) : far < 3 ? fmt(nx.t, F.tz, { weekday: 'short' }).replace('.', '') + ' ' + hm(nx.t, F.tz) : fmt(nx.t, F.tz, { weekday: 'long' }) }); const d = F.days.find((x) => x.key === k), p = Math.max(nx.prob || 0, far < 3 ? 0 : (d && d.prob) || 0); b = T(p && p < 30 ? 'thenMaybe' : 'thenWet', { w: W.lang() === 'de' ? T(nx.kind) : T(nx.kind).toLowerCase() }) + (p ? ', ' + T('chance', { p }) : ''); }
     }
     else if (r.state === 'soon') { a = T('rainIn', { w: what, m: mins(r.at) }); b = lvl + (r.until ? ', ' + T('rainUntil', { t: hm(r.until, F.tz) }) : ''); }
     else if (r.state === 'stops') { a = T('rainStops', { w: what, m: mins(r.at) }); b = lvl; } else { a = T('rainNow', { w: what }); b = lvl; }
@@ -209,10 +210,11 @@
   }
   const modelName = (id) => (id === 'mix' ? T('mix') : id === 'best' ? 'Best match' : W.model(id).name);
 
+  let roll = -24; const unroll = () => { const s = $('#hours'); if (s) s.scrollLeft = +s.dataset.now + roll; }; // a hidden tab forgets where it was
   function draw() {
-    if (!F) return; paintSky(F); hero(); const was = $('#hours'), off = was && draw.at === pk(F.p) ? was.scrollLeft - was.dataset.now : -24; draw.at = pk(F.p); // the hours stay where they were, seen from now
+    if (!F) return; paintSky(F); hero(); if (draw.at !== pk(F.p)) { draw.at = pk(F.p); roll = -24; } // the hours stay where they were, seen from now
     $('#cards').innerHTML = rainCard() + hourly() + daily() + tiles() + weeks() + `<div class="credits"><b>${T('updated', { t: hm(F.at, F.tz) })}</b>${T('src')}</div>`;
-    { const s = $('#hours'); s.scrollLeft = +s.dataset.now + off; } hint(); if (tab === 'models') Models.draw();
+    { const s = $('#hours'); unroll(); s.addEventListener('scroll', () => { if (s.clientWidth && s.isConnected) roll = s.scrollLeft - s.dataset.now; }, { passive: true }); } hint(); if (tab === 'models') Models.draw();
   }
   $('#cards').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
 
@@ -256,7 +258,7 @@
   function nav() { $('#nav').innerHTML = [['home', 'forecast'], ['radar', 'radar'], ['tour', 'trail'], ['models', 'models']].map(([id, l]) => `<button data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${LI[id]}<span>${T(l)}</span></button>`).join(''); }
   function go(t) {
     if (t === tab) { if (t === 'home') $('#home').scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'tour', 'models']) $('#' + s).hidden = s !== t; nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw(); if (t === 'tour') Tour.show(); else Tour.hide();
+    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'tour', 'models']) $('#' + s).hidden = s !== t; if (t === 'home') unroll(); nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw(); if (t === 'tour') Tour.show(); else Tour.hide();
   }
   $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
 

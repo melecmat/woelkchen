@@ -47,10 +47,12 @@
     const a = sums.filter(ok); if (a.length < 3) return ok(most) ? most : null; const s = mean([0.1, 0.3, 1].map((c) => a.filter((x) => x >= c).length / a.length)), L = Math.max(0, Math.min(6, lead - 1)), f = (x) => 1 / (1 + Math.exp(4.583 - 0.52 * L - (8.885 - 1.046 * L) * x));
     return Math.round(Math.max(ok(most) ? most : 0, 100 * (f(s) - f(0) * (1 - s))));
   }
+  /* Does an hour deserve a rain symbol? From a chance of 25 % on, and on a wet day at least its most likely hours, so that day and hours tell the same. */
+  const drops = (prob, most, wetDay) => prob == null || prob >= 25 || (wetDay && prob >= 0.9 * most);
   /* The symbol of a day comes from the hours that are shown for it. hs: {kind, cloud, night, hr (local hour), mm}; kind: what the models say about the whole day.
      Rain counts when it falls between 6 and 22 h (from the third day on at any hour, nobody knows the hour that early), otherwise the sky between sunrise and sunset does. */
   function day(hs, kind, lead) {
-    const dry = (k) => k === 'clear' || k === 'partly' || k === 'cloudy' || k === 'fog'; if (!hs.length) return kind; if (!dry(kind) && hs.some((x) => !dry(x.kind) && x.mm >= 0.1 && (lead > 2 || (x.hr >= 6 && x.hr < 22)))) return kind;
+    const dry = (k) => k === 'clear' || k === 'partly' || k === 'cloudy' || k === 'fog'; if (!hs.length) return kind; if (!dry(kind) && hs.some((x) => x.mm >= 0.1 && (lead > 2 || (x.hr >= 6 && x.hr < 22)))) return kind;
     let L = hs.filter((x) => !x.night); if (!L.length) L = hs.filter((x) => x.hr >= 9 && x.hr < 16); if (L.length && L.filter((x) => x.kind === 'fog').length * 2 >= L.length) return 'fog'; const c = mean(L.map((x) => x.cloud)); return c == null ? (dry(kind) ? kind : 'cloudy') : sky(c);
   }
   // What was learned, for a forecast "days" ahead: in between the leads that were checked.
@@ -77,5 +79,5 @@
   function error(a, truth, from, to) { let s = 0, n = 0; for (let i = from; i < to; i++) if (ok(a[i]) && ok(truth[i])) { s += Math.abs(a[i] - truth[i]); n++; } return n > (to - from) * 0.5 ? s / n : null; }
   function rainDays(d, t) { let hit = 0, miss = 0, fake = 0, n = 0, off = 0; d.forEach((x, i) => { if (!ok(x) || !ok(t[i])) return; n++; off += Math.abs(x - t[i]); const a = x >= 1, b = t[i] >= 1; if (a && b) hit++; else if (b) miss++; else if (a) fake++; }); return n < d.length * 0.5 ? null : { n, hit, miss, fake, good: n - miss - fake, off: off / n }; }
 
-  const api = { LEADS, SHOWN, local, rain, sky, chance, dayChance, day, POOL, SIMPLE, SPAN, learn, about, temp, past, daily, error, rainDays, mean, median, ok }; if (typeof module !== 'undefined') module.exports = api; else root.Mix = api;
+  const api = { LEADS, SHOWN, local, rain, sky, chance, dayChance, drops, day, POOL, SIMPLE, SPAN, learn, about, temp, past, daily, error, rainDays, mean, median, ok }; if (typeof module !== 'undefined') module.exports = api; else root.Mix = api;
 })(typeof window === 'undefined' ? globalThis : window);
