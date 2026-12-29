@@ -40,7 +40,7 @@ with sync_playwright() as pw:
             for nm,la,lo in(('Cusco',-13.52,-71.97),('Jakarta',-6.2,106.85)):
                 p.evaluate(f"Radar.map.jumpTo({{center:[{lo},{la}],zoom:5.6}})"); p.wait_for_timeout(1500); until(p,full,60,'satellite rain '+nm); p.wait_for_timeout(800); shot(p,'sat_'+nm); print('     ',p.evaluate(wet))
             print('     ',p.evaluate("Opera.around(48.2,16.37,Date.now()).then(r=>r?r.pics.length+' pictures around Vienna, newest '+Math.round((Date.now()-r.pics.at(-1).t)/6e4)+' min old':'nothing')"))
-            p.evaluate("Radar.map.jumpTo({center:[18.0,49.93],zoom:6.4})"); p.wait_for_timeout(1500)
+            p.evaluate("Radar.map.jumpTo({center:[17.2,49.6],zoom:6.4})"); p.wait_for_timeout(1500)
         p.click('#nav [data-tab=models]'); until(p,"document.querySelector('#mc svg')",40,'models'); p.wait_for_timeout(700); shot(p,'models'); p.evaluate("document.querySelector('#sc').scrollIntoView()"); until(p,"document.querySelector('#kb .ranks')",90,'who was right'); shot(p,'score')
         p.click('#nav [data-tab=home]'); until(p,"navigator.serviceWorker&&navigator.serviceWorker.controller",20,'kept on the phone'); global srv; srv.shutdown(); srv.server_close(); time.sleep(.5)
         try: p.goto(URL,timeout=15000); until(p,"App.F&&App.F.days.length>9",15,'starts without the site')

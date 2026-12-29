@@ -40,14 +40,17 @@ async def main():
                 if f: break
                 await g.wait_for_timeout(250)
             try:
-                await f.wait_for_function('window.__tour&&__tour.M&&document.querySelector("#wait").hidden',timeout=120000); await g.wait_for_timeout(1500)
+                await f.wait_for_function('window.__tour&&__tour.M&&document.querySelector("#wait").hidden',timeout=120000); print(k,'erste Anzeige',round(time.time()-t0),'s',flush=True)
+                try: await f.wait_for_function('__tour.wx.full',timeout=45000)
+                except Exception: lines.append('nicht alles da')
+                await g.wait_for_timeout(1500)
                 print(k,'TOUR',round(time.time()-t0),'s',await f.evaluate("""()=>{const t=__tour,M=t.M,L=t.L,o={cell:Math.round(L.cell),w:L.w,hi:Math.round(L.hi),lo:Math.round(L.lo),sea:L.sea,names:L.names.length,cells:M.cells.map(c=>Math.round(c.z)+'/'+c.e.toFixed(1)).join(' '),src:t.wx.src,err:M.err,ceil:M.ceil.map(c=>[c.name,Math.round(c.obs),Math.round(c.m)]),cloud:document.querySelector('#cloudline').textContent,hours:Math.round(M.T1-M.T0)};return JSON.stringify(o)}"""),flush=True)
                 print(k,'PUNKTE',await f.evaluate('__tour.wx.cells.length'),'STATIONEN',await f.evaluate("JSON.stringify(__tour.M.st.map(s=>[s.name,Math.round(s.z),Math.round(__hAt?0:0),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)]))".replace("Math.round(__hAt?0:0),","")),flush=True)
                 await g.screenshot(path=f'{O}/{k}_tour.png')
                 # a tour from the summit down, as GPX text through the same door as a shared file
                 pts=await f.evaluate("""()=>{const t=__tour,L=t.L,c=t.M.cells.slice().sort((a,b)=>b.z-a.z)[0],o=[];let [x,y]=Model.proj(c.lat,c.lon);const h=(x,y)=>{const j=Math.round((x-L.x0)/L.cell),i=Math.round((L.y0-y)/L.cell);return L.H[i*L.w+j]};for(let k=0;k<70;k++){o.push(Model.geo(x,y));let b=null;for(let a=0;a<16;a++){const X=x+Math.sin(a*.3927)*110,Y=y+Math.cos(a*.3927)*110,z=h(X,Y);if(z>0&&(!b||z<b[2]))b=[X,Y,z]}if(!b)break;x=b[0];y=b[1]}return o}""")
                 x='<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Testtour '+n+'</name><trkseg>'+''.join(f'<trkpt lat="{q[0]}" lon="{q[1]}"/>' for q in reversed(pts))+'</trkseg></trk></gpx>'
-                await g.evaluate("x=>onNative('gpx',{name:'t.gpx',text:x})",x); await f.wait_for_function('__tour.R&&__tour.R.q&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500); await g.screenshot(path=f'{O}/{k}_route.png'); print(k,'ROUTE',(await f.inner_text('#stats')).replace('\n',' '),'|',await f.inner_text('#read'),'|',await f.inner_text('#sky'),flush=True)
+                await g.evaluate("x=>onNative('gpx',{name:'t.gpx',text:x})",x); await f.wait_for_function('__tour.R&&__tour.R.q&&__tour.wx.full&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500); await g.screenshot(path=f'{O}/{k}_route.png'); print(k,'ROUTE',(await f.inner_text('#stats')).replace('\n',' '),'|',await f.inner_text('#read'),'|',await f.inner_text('#sky'),flush=True)
                 if i<4: await f.click('#pick'); await g.wait_for_timeout(7000); await g.screenshot(path=f'{O}/{k}_sheet.png'); print(k,'WEGE',await f.locator('#near [data-o]').count(),flush=True)
                 if i==0:
                     if await f.locator('#near [data-o]').count(): await f.locator('#near [data-o]').first.click(); await g.wait_for_timeout(15000); await g.screenshot(path=f'{O}/{k}_trail.png'); print(k,'WEG',await f.inner_text('#t1'),(await f.inner_text('#stats')).replace('\n',' '),flush=True)
@@ -55,6 +58,7 @@ async def main():
                     print(k,'ZURÜCK',await g.evaluate('onBack()'),await g.evaluate('onBack()'),await g.evaluate("document.body.dataset.tab"),flush=True)
                 if i==2:
                     await f.click('#sheet [data-a=close]')
+                    print(k,'TOURPUNKTE',await f.evaluate('JSON.stringify([__tour.wx.cells.map(c=>Math.round(c.z)),__tour.M.err,__tour.M.st.map(s=>[s.name,Math.round(s.z),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)])])'),flush=True)
                     await f.click('#bO'); await g.wait_for_timeout(900); await g.screenshot(path=f'{O}/{k}_obs.png'); await f.click('#bO')
                     for l in 'WR': await f.click(f'#layers [data-l={l}]'); await g.wait_for_timeout(900); await g.screenshot(path=f'{O}/{k}_{l}.png')
                     await f.click('#layers [data-l=T]'); await f.click('#pick'); await f.click('#sheet [data-r=""]'); await f.wait_for_function('__tour.M&&!__tour.R&&document.querySelector("#wait").hidden',timeout=90000); await g.wait_for_timeout(1500)

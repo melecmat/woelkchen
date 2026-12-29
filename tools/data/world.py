@@ -19,7 +19,7 @@ for tag,api in(('rv','https://api.rainviewer.com/public/weather-maps.json'),('lw
     for x in range(4):
         for y in range(4): tr(f'{tag}_t2_{x}_{y}.png',f"{h}{past[-1]['path']}/512/2/{x}/{y}/2/0_0.png",1)
     for x in(16,17): tr(f'{tag}_eu_{x}.png',f"{h}{past[-1]['path']}/512/5/{x}/10/2/0_0.png",1)
-    tr(f'{tag}_c.png',f"{h}{past[-1]['path']}/256/5/49.9300/17.8800/2/0_0.png",1)
+    tr(f'{tag}_c.png',f"{h}{past[-1]['path']}/256/5/49.6000/17.2000/2/0_0.png",1)
 now=dt.datetime.now(dt.UTC)
 for u in('https://s3.r1.cloud.eumetsat.int/openradar-24h/?list-type=2&max-keys=60',f"https://s3.r1.cloud.eumetsat.int/openradar-24h/?list-type=2&max-keys=400&prefix={now:%Y/%m/%d}/OPERA/",f"https://s3.r1.cloud.eumetsat.int/openradar-24h/?list-type=2&delimiter=/&prefix={now:%Y/%m/%d}/"): tr(f'opera_{len(u)}.xml',u,1)
 for u in('https://librewxr.net/','https://raw.githubusercontent.com/JoshuaKimsey/LibreWXR/main/README.md','https://raw.githubusercontent.com/JoshuaKimsey/LibreWXR/main/docs/source-survey.md','https://raw.githubusercontent.com/JoshuaKimsey/LibreWXR/main/docs/coverage.md','https://api.librewxr.net/'): tr('doc_'+u.rstrip('/').split('/')[-1],u,1)

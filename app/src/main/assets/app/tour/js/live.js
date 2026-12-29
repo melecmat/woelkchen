@@ -57,14 +57,14 @@
     return join(L, P, got);
   }
   function join(L, P, got) {
-    const mets = got.mets || [], om = got.om, prof = got.prof, ob = got.ob;
+    const full = 'prof' in got && 'ob' in got, mets = got.mets || [], om = got.om, prof = got.prof, ob = got.ob;
     const from = Math.floor(Date.now() / H), cells = P.map((p, i) => { const m = mets[i], q = om && om[i] && om[i].hourly, s2 = [], T = q ? q.time.map((t) => Date.parse(t + 'Z') / H) : [], at = new Map(T.map((t, k) => [t, k])), mk = m ? [...m.keys()] : [], hours = [...new Set([...T, ...mk])].filter((t) => t >= from).sort((a, b) => a - b);
       const mAt = (t) => { if (!m) return null; if (m.has(t)) return m.get(t); let a = -1; for (let k = 0; k < mk.length; k++) if (mk[k] <= t) a = k; if (a < 0 || a === mk.length - 1) return null; const u = m.get(mk[a]), v = m.get(mk[a + 1]), f = (t - mk[a]) / (mk[a + 1] - mk[a]); return u.map((x, k) => (k === 2 || k === 4 ? x : x + (v[k] - x) * f)); };
       for (const t of hours) { const a = mAt(t), k = at.get(t), b = k != null && typeof q.temperature_2m[k] === 'number' ? k : null; if (!a && b == null) continue; const g = (n2) => q[n2][b] ?? 0, mix = (x, y, f = 0.5) => (a && b != null ? x * (1 - f) + y * f : a ? x : y);
         const far = a && b != null && !m.has(t); // between the 6-hour steps of MET Norway the other source knows the course of the day
         s2.push([t, mix(a && a[0], b != null && g('temperature_2m'), far ? 0.85 : 0.6), mix(a && a[1], b != null && g('wind_speed_10m')), b != null ? g('wind_direction_10m') : a[2], mix(a && a[3], b != null && g('cloud_cover')), mix(a && a[4], b != null && g('precipitation')), mix(a && a[5], b != null && g('cloud_cover_low')), mix(a && a[6], b != null && Math.max(g('cloud_cover_mid'), g('cloud_cover_high'))), b != null ? q.precipitation_probability[b] : null, b != null ? g('wind_gusts_10m') : 0].map((v) => (v == null ? v : +v.toFixed(2)))); }
       return { lat: p.lat, lon: p.lon, z: p.z, e: p.e, s: s2 }; }).filter((x) => x.s.length > 24);
-    if (cells.length < 3) throw Error('weather'); return { at: Date.now(), sea: L.sea, cells, air: prof || [], obs: ob || [], src: { met: mets.some(Boolean), om: !!om, prof: !!prof, obs: (ob || []).length } };
+    if (cells.length < 3) throw Error('weather'); return { at: Date.now(), full, sea: L.sea, cells, air: prof || [], obs: ob || [], src: { met: mets.some(Boolean), om: !!om, prof: !!prof, obs: (ob || []).length } };
   }
   return { load, answer, ask, layer, air, obs };
 })();
