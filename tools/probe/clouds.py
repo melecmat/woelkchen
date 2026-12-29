@@ -1,4 +1,4 @@
-"""Twelve days of cloud cover: satellite mask and airports against the models, for the Canaries and for the Alps with Czechia."""
+"""Where is the top of the clouds? Satellite pictures against the land, twelve days, and what the cloud height layer says."""
 import urllib.request,json,sys,time,gzip,math,datetime as D
 from concurrent.futures import ThreadPoolExecutor
 O=sys.argv[1]+'/'; now=D.datetime.now(D.timezone.utc); say=lambda *a:print(*a,flush=True)
@@ -15,20 +15,23 @@ mc=lambda a,o:(6378137*math.radians(o),6378137*math.asinh(math.tan(math.radians(
 BOX={'can':(27.4,-18.3,29.3,-13.2),'alp':(45.4,5.6,50.6,18.6)}
 def wms(l,t,n,box,px,fmt='image/png'):
     x0,y0=mc(box[0],box[1]); x1,y1=mc(box[2],box[3]); return get(f'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers={l}&styles=&crs=EPSG:3857&bbox={x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}&width={px}&height={int(px*(y1-y0)/(x1-x0))}&format={fmt}&time={t}',n)
-AP={'GCXO':(28.4827,-16.3415),'GCTS':(28.0445,-16.5725),'GCLP':(27.9319,-15.3866),'GCLA':(28.6265,-17.7556),'GCFV':(28.4527,-13.8638),'GCRR':(28.9455,-13.6052),'LOWI':(47.2602,11.344),'LOWS':(47.7933,13.0043),'LOWW':(48.1103,16.5697),'LOWK':(46.6425,14.3377),'LOWG':(46.9911,15.4396),'LOWL':(48.2332,14.1875),'LSZH':(47.4647,8.5492),'LSGG':(46.2381,6.109),'LSZB':(46.9141,7.4971),'LSGS':(46.2196,7.3267),'LSZS':(46.5341,9.8841),'EDDM':(48.3538,11.7861),'EDJA':(47.9888,10.2395),'EDNY':(47.6713,9.5115),'EDDN':(49.4987,11.0669),'LKPR':(50.1008,14.26),'LKTB':(49.1513,16.6944),'LKMT':(49.6963,18.1111),'LKKV':(50.203,12.915),'LIPB':(46.4602,11.3264),'LIPZ':(45.5053,12.3519),'LIMC':(45.6306,8.7281),'LJLJ':(46.2237,14.4576),'EDDS':(48.6899,9.222)}
-G=[(f'c{i}',round(27.75+.18*(i%7),3),round(-17.0+.16*(i//7),3)) for i in range(35)]+[(f'a{i}',round(46.2+.75*(i%6),3),round(6.4+1.35*(i//6),3)) for i in range(54)]
-P=[(k,*v) for k,v in AP.items()]+G; json.dump(P,open(O+'points.json','w')); json.dump(BOX,open(O+'box.json','w'))
-def om(a):
-    m,i=a; q=P[i:i+30]; get('https://api.open-meteo.com/v1/forecast?latitude='+','.join(str(p[1]) for p in q)+'&longitude='+','.join(str(p[2]) for p in q)+f'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&past_days=12&forecast_days=1&timezone=GMT&models={m}',f'om_{m}_{i//30}.json')
-for m in('best_match','ecmwf_ifs','ecmwf_ifs025','icon_seamless','gfs_seamless','meteofrance_seamless','ukmo_seamless'):
-    for i in range(0,len(P),30): om((m,i)); time.sleep(6)
-s=now-D.timedelta(days=12); st='&'.join(f'station={k}' for k in AP)
-get(f'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?{st}&data=skyc1&data=skyc2&data=skyc3&data=skyl1&data=skyl2&data=skyl3&data=tmpc&year1={s.year}&month1={s.month}&day1={s.day}&year2={(now+D.timedelta(days=1)).year}&month2={(now+D.timedelta(days=1)).month}&day2={(now+D.timedelta(days=1)).day}&tz=Etc/UTC&format=onlycomma&latlon=no&report_type=3&report_type=4','ceil.csv',t=180)
-T=[]; q=now.replace(minute=0,second=0,microsecond=0)-D.timedelta(hours=1); q=q.replace(hour=q.hour//2*2)
-while q>s: T.append(q); q-=D.timedelta(hours=2)
-def one(a): t,b=a; r=wms('msg_fes:clm',t.strftime('%Y-%m-%dT%H:%M:%SZ'),f"clm_{b}_{t.strftime('%m%d%H')}.png",BOX[b],{'can':170,'alp':330}[b]); return r[0] is not None
-with ThreadPoolExecutor(3) as ex: r=list(ex.map(one,[(t,b) for t in T for b in BOX])); say('masks',sum(r),'of',len(r))
-b,h=wms('msg_fes:clm',now.replace(hour=16,minute=0,second=0,microsecond=0).strftime('%Y-%m-%dT%H:%M:%SZ'),'x.png',BOX['can'],170); say({k:v for k,v in h.items() if 'llow' in k or 'ength' in k or 'ache' in k})
-q=now.replace(minute=0,second=0,microsecond=0)-D.timedelta(hours=1)
-for l in('mtg_fd:ir105_hrfi','mtg_fd:rgb_fog','mtg_fd:rgb_cloudtype','mtg_fd:rgb_geocolour'):
-    for t in(13,16,q.hour): wms(l,now.replace(hour=t,minute=0,second=0,microsecond=0).strftime('%Y-%m-%dT%H:%M:%SZ'),f"pic_{l.split(':')[1]}_{t}.png",(27.9,-17.0,28.65,-16.05),420)
+
+def xy(la,lo,z): n=2**z; return int((lo+180)/360*n),int((1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*n)
+A={'teneriffa':(27.95,-16.98,28.62,-16.08),'grancanaria':(27.70,-15.88,28.20,-15.32),'lapalma':(28.42,-18.05,28.88,-17.68),'zugspitze':(47.1,10.6,47.8,11.6),'praded':(49.85,16.9,50.35,17.6),'dolomiten':(46.2,11.4,46.9,12.4)}
+json.dump(A,open(O+'areas.json','w'))
+for n,(a0,o0,a1,o1) in A.items():
+    X0,Y1=xy(a0,o0,10); X1,Y0=xy(a1,o1,10)
+    for x in range(X0,X1+1):
+        for y in range(Y0,Y1+1): get(f'https://tiles.mapterhorn.com/10/{x}/{y}.webp',f'dem_{x}_{y}.webp',tries=2)
+T=[now.replace(hour=h,minute=0,second=0,microsecond=0)-D.timedelta(days=d) for d in range(0,12) for h in(9,11,13,15,17)]; T=[t for t in T if t<now-D.timedelta(minutes=30)]
+def one(a):
+    n,t,l=a; b=A[n]; p=int((b[3]-b[1])*111.3*math.cos(math.radians(b[0]))/.5); return wms(l,t.strftime('%Y-%m-%dT%H:%M:%SZ'),f"{l.split(':')[1]}~{n}~{t:%m%d%H}.png",b,p)[0] is not None
+J=[(n,t,'mtg_fd:rgb_geocolour') for n in A for t in T if not(n in('zugspitze','praded','dolomiten') and t.hour in(9,17))]+[(n,t,'msg_fes:cth') for n in('teneriffa','zugspitze') for t in T if t.hour in(11,15)]
+with ThreadPoolExecutor(6) as ex: r=list(ex.map(one,J)); say('pictures',sum(r),'of',len(r))
+LV=[1000,975,950,925,900,850,800,700,600,500]; q=[(28.27,-16.9),(28.0,-15.8),(28.65,-18.05),(47.45,11.1),(50.08,17.25),(46.55,11.9)]
+for m in('best_match','ecmwf_ifs025'):
+    get('https://api.open-meteo.com/v1/forecast?latitude='+','.join(str(p[0]) for p in q)+'&longitude='+','.join(str(p[1]) for p in q)+'&hourly=cloud_cover_low,'+','.join(f'{v}_{l}hPa' for l in LV for v in('relative_humidity','geopotential_height','cloud_cover','temperature'))+f'&past_days=12&forecast_days=1&timezone=GMT&models={m}',f'prof_{m}.json')
+for l in('msg_fes:cth','msg_fes:clm','msg_iodc:clm'): get(f'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetLegendGraphic&layer={l}&format=image/png',f"legend_{l.replace(':','_')}.png"); get(f'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetStyles&layers={l}',f"style_{l.replace(':','_')}.xml",tries=1)
+t=(now-D.timedelta(minutes=45)); t=t.replace(minute=t.minute//15*15,second=0,microsecond=0).strftime('%Y-%m-%dT%H:%M:%SZ')
+for n,b in(('cusco',(-14,-72.5,-13,-71.4)),('chiang',(18.3,98.4,19.3,99.5)),('nepal',(27.5,86.4,28.2,87.2)),('kapverden',(14.7,-24.6,15.2,-24.1)),('norwegen',(61.3,8,61.9,9)),('patagonien',(-51.2,-73.4,-50.7,-72.6))):
+    for l in('msg_fes:clm','msg_iodc:clm'): t0=time.time(); r=wms(l,t,f"edge~{n}~{l.split(':')[0]}.png",b,48); say(n,l,r[0] and len(r[0]),round(time.time()-t0,1),'s')
