@@ -134,7 +134,7 @@
   }
 
   function hourly() {
-    const hs = F.hours.slice(F.hi, F.hi + 49), cw = 54, W0 = hs.length * cw, H0 = 178; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
+    const hs = F.hours.slice(F.hi, F.hi + 49), cw = 54, W0 = hs.length * cw, H0 = 222; const ts = hs.map((x) => x.temp), mi = Math.min(...ts), ma = Math.max(...ts), sp = Math.max(ma - mi, 4); const Y = (v) => 112 - (v - mi) / sp * 34, X = (i) => i * cw + cw / 2;
     const mx = Math.max(2, ...hs.map((x) => x.mm || 0)); let s = '', pts = hs.map((x, i) => [X(i), Y(x.temp)]);
     let path = `M${pts[0]}`; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], m = (a + c) / 2; path += `C${m.toFixed(1)} ${b.toFixed(1)} ${m.toFixed(1)} ${d.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)}`; }
     hs.forEach((x, i) => {
@@ -144,8 +144,11 @@
       s += `<text class="t" x="${X(i) + 2}" y="${(Y(x.temp) - 10).toFixed(1)}" text-anchor="middle">${deg(i === 0 ? F.cur.temp : x.temp)}</text>`;
       const h = x.mm >= 0.05 ? Math.max(3, Math.sqrt(Math.min(x.mm, mx) / mx) * 24) : 0; if (h) s += `<rect x="${X(i) - 12}" y="${148 - h}" width="24" height="${h}" rx="4" fill="var(--wet)"/>`;
       const lab = h ? mmTxt(x.mm) : x.prob >= 15 ? x.prob + '%' : ''; if (lab) s += `<text x="${X(i)}" y="166" text-anchor="middle" class="${h ? 'w' : ''}">${lab}</text>`;
+      // Wind: the arrow flies with the wind and grows with it, below it the mean and, when they matter, the gusts
+      const wv = i === 0 ? F.cur.wind : x.wind, gv = i === 0 ? F.cur.gust : x.gust, wd = i === 0 ? F.cur.dir : x.dir; if (wv != null) { const big = gv != null && gv >= 40, sc = 0.62 + Math.min(wv, 60) / 60 * 0.6;
+        s += `<g transform="translate(${X(i)} 185) rotate(${(wd || 0) + 180}) scale(${sc.toFixed(2)})"><path d="M0 -10L6 7Q0 3 -6 7Z" fill="${gv >= 60 ? 'var(--warm)' : 'var(--accent)'}" opacity="${(0.35 + Math.min(wv, 40) / 40 * 0.65).toFixed(2)}"/></g><text class="d" x="${X(i)}" y="207" text-anchor="middle">${num(wv)}</text>${big ? `<text x="${X(i)}" y="220" text-anchor="middle">${num(gv)}</text>` : ''}`; }
     });
-    return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${T('rainw')} mm</span></header><div class="scroll"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}"><path d="M0 148.5H${W0}" stroke="var(--line)"/><path d="${path}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/>${s}</svg></div></section>`;
+    const cap = (t) => t[0].toUpperCase() + t.slice(1); return `<section class="card"><header><h2>${T('hourly')}</h2><span class="soft">${hs.some((x) => x.gust >= 40) ? `${cap(T('gustsTo'))} ${num(Math.max(...hs.map((x) => x.gust || 0)))} km/h` : `${T('rainw')} mm · ${T('wind')} km/h`}</span></header><div class="scroll"><svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${T('hourly')}"><path d="M0 148.5H${W0}" stroke="var(--line)"/><path d="${path}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/>${s}</svg></div></section>`;
   }
 
   function daily() {
@@ -194,17 +197,25 @@
   }
   $('#cards').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
 
+  /* The satellite has the last word about the sky of this moment, but only when the case is clear: a closed layer of low clouds, or none at all.
+     Thin high clouds stay with the models, because the sun shines through them. */
+  function glance(F, s) {
+    if (!s || now() - s.t > 1.5 * H) return; const dry = { clear: 1, partly: 1, cloudy: 1 }, set = (x, k) => { if (x && dry[x.kind]) x.kind = k; }, next = F.hours.slice(F.hi, F.hi + 3);
+    if (s.c >= 0.85 && s.low >= 0.6) { set(F.cur, 'cloudy'); next.forEach((x) => set(x, 'cloudy')); } else if (s.c <= 0.06) { set(F.cur, 'clear'); next.slice(0, 2).forEach((x) => set(x, 'clear')); } else if (s.c >= 0.35 && s.low >= 0.6 && F.cur.kind === 'clear') F.cur.kind = 'partly';
+  }
+
   /* ---------- loading: show the quick parts first, add the rest as it arrives ---------- */
   let ticket = 0;
   async function refresh(force) {
     const my = ++ticket, p = place(); if (!p) return welcome(); $('#home').classList.remove('empty'); document.body.classList.remove('new'); const part = { mods: W.peek('x:' + pk(p)), ens: W.peek('e:' + pk(p)), weeks: W.peek('w:' + pk(p)), learned: Learn.table(p) };
     const old = W.peek('m:' + pk(p)); let main = old; let nc = null;
-    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); draw(); };
+    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); glance(F, part.seen); draw(); };
     if (old && now() - old.at < 6 * H) show(); else if (!F || F.p.id !== p.id) splash(p);
     try { main = await load.main(p, force); } catch (e) { if (my !== ticket) return; if (old) { main = Object.assign({ stale: true }, old); show(); } else splash(p, true); return; }
     if (my !== ticket) return; show();
     const jobs = [W.nowcast(p, main, force).then((x) => { nc = x; }), load.models(p, force).then((x) => { part.mods = x; }), load.ens(p).then((x) => { part.ens = x; }), load.weeks(p).then((x) => { part.weeks = x; })];
     jobs.push(jobs[1].then(() => Promise.allSettled(jobs.slice(0, 4))).then(() => (my === ticket ? Learn.learn(p, main.d.elevation) : null)).then((x) => { if (x) part.learned = x; }));
+    jobs.push(Seen.at(p.lat, p.lon).then((x) => { part.seen = x; }));
     let pend = false; jobs.forEach((j) => j.then(() => { if (!pend) { pend = true; setTimeout(() => { pend = false; const top = $('#home').scrollTop, open = [...document.querySelectorAll('.day[aria-expanded=true]')].map((b) => b.dataset.day); const sx = document.querySelector('#cards .scroll'), sl = sx ? sx.scrollLeft : 0; show(); open.forEach((i) => { const b = document.querySelector(`.day[data-day="${i}"]`); if (b) b.click(); }); const s2 = document.querySelector('#cards .scroll'); if (s2) s2.scrollLeft = sl; $('#home').scrollTop = top; }, 120); } }).catch(() => { /* the main forecast stands on its own */ }));
     await Promise.allSettled(jobs);
   }
@@ -230,10 +241,10 @@
   function whereabouts() { hint(); if (N && info().loc && stale()) locate(prefs.sel === 'gps' ? 'keep' : 'peek'); else if (web && stale()) { if (prefs.sel === 'gps') locate('keep'); else web.quiet().then((y) => { if (y && !why) locate('peek'); }); } }
 
   /* ---------- navigation ---------- */
-  function nav() { $('#nav').innerHTML = [['home', 'forecast'], ['radar', 'radar'], ['models', 'models']].map(([id, l]) => `<button data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${LI[id]}<span>${T(l)}</span></button>`).join(''); }
+  function nav() { $('#nav').innerHTML = [['home', 'forecast'], ['radar', 'radar'], ['tour', 'trail'], ['models', 'models']].map(([id, l]) => `<button data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${LI[id]}<span>${T(l)}</span></button>`).join(''); }
   function go(t) {
     if (t === tab) { if (t === 'home') $('#home').scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'models']) $('#' + s).hidden = s !== t; nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw();
+    if (tab === 'radar') Radar.hide(); tab = t; document.body.dataset.tab = t; for (const s of ['home', 'radar', 'tour', 'models']) $('#' + s).hidden = s !== t; nav(); motion(); bars(); if (t === 'radar') Radar.show(); if (t === 'models') Models.draw(); if (t === 'tour') Tour.show(); else Tour.hide();
   }
   $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
 
@@ -251,7 +262,7 @@
   function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3400); }
   function sheet(html, on) { const s = $('#sheet'); s.innerHTML = html; if (s.hidden) { s.hidden = false; } stack = [1]; on(s); const x = s.querySelector('[data-close]'); if (x) x.onclick = close; motion(); bars(); }
   function close() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; stack = []; motion(); bars(); }
-  root.onBack = () => { if (stack.length) { close(); return true; } if (tab !== 'home') { go('home'); return true; } return false; };
+  root.onBack = () => { if (stack.length) { close(); return true; } if (tab === 'tour' && Tour.back()) return true; if (tab !== 'home') { go('home'); return true; } return false; };
 
   /* ---------- search and saved places ---------- */
   $('#placeBtn').onclick = openSearch; $('#gearBtn').innerHTML = LI.gear; $('#gearBtn').onclick = openSettings;
@@ -270,7 +281,7 @@
     b.onclick = (e) => { const st = e.target.closest('[data-star]'), pi = e.target.closest('[data-pick]'); if (st) { if (prefs.places.length < 2 && !prefs.gps) return; prefs.places = prefs.places.filter((p) => p.id !== st.dataset.star); if (prefs.sel === st.dataset.star) { prefs.sel = prefs.places.length ? prefs.places[0].id : 'gps'; refresh(); } save(); saved(); } else if (pi) choose(pi.dataset.pick); };
     if (ps.length && ps.some((p) => !temps[pk(p)] || now() - temps[pk(p)].at > 10 * 6e4)) load.multi(ps).then((r) => { (Array.isArray(r) ? r : [r]).forEach((x, i) => { temps[pk(ps[i])] = { t: x.current.temperature_2m, c: x.current.weather_code, d: x.current.is_day, at: now() }; }); if ($('#q') && $('#q').value.trim().length < 2) saved(); }).catch(() => {});
   }
-  // Ask in both languages and keep the name that the person typed: "Opava" stays Opava, "München" stays München.
+  // Ask in both languages and keep the name that the person typed: "Znojmo" stays Znojmo, "München" stays München.
   async function find(v) {
     const g = (l) => W.getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=12&language=${l}`, 9000).then((r) => r.results || []); const [a, b] = await Promise.all([g(W.lang()), g(W.lang() === 'de' ? 'en' : 'de').catch(() => [])]); const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const q = fold(v.split(',')[0]); const other = {}; b.forEach((x) => { other[x.id] = x; }); const ids = new Set(a.map((x) => x.id)); let all = a.concat(b.filter((x) => !ids.has(x.id)));
     const top = all[0], fits = (x) => x && fold(x.name).startsWith(q); const L3 = top && { CZ: 'cs', SK: 'sk', PL: 'pl', ES: 'es', IT: 'it', FR: 'fr', PT: 'pt', HU: 'hu', DK: 'da', SE: 'sv', NL: 'nl', BE: 'nl', RO: 'ro', HR: 'hr', SI: 'sl', TR: 'tr' }[top.country_code];
@@ -315,19 +326,31 @@
   function setModel(id) { prefs.model = id; save(); refresh(); }
   Object.assign(root.App, { modelSelect, setModel, modelName, refresh, locate, stale, sheet });
 
+  /* ---------- the Tour tab: a page of its own in tour/, loaded when first opened. It only gets what it needs to look and speak like us. ---------- */
+  const Tour = root.Tour = (() => {
+    let f = null, up = false, on = false; const wait = [];
+    const css = getComputedStyle(document.documentElement), state = () => { if (!up) return; const p = place(), g = prefs.gps; f.contentWindow.onHost('state', { on, lang: W.lang(), theme: document.body.dataset.theme, st: css.getPropertyValue('--st'), sb: css.getPropertyValue('--sb'), native: !!N, place: p && { id: p.id, name: p.name, lat: p.lat, lon: p.lon, cc: p.cc || '' }, gps: g && { lat: g.lat, lon: g.lon, at: g.at } }); };
+    const send = (what, v) => { if (up) f.contentWindow.onHost(what, v); else if (what !== 'resume' && what !== 'http') { wait.push([what, v]); if (!f) make(); } };
+    function make() { f = document.createElement('iframe'); f.title = T('trail'); f.src = 'tour/index.html'; $('#tour').append(f); }
+    root.onTour = (what, v) => { if (what === 'ready') { up = true; state(); wait.splice(0).forEach((m) => f.contentWindow.onHost(...m)); } else if (what === 'cover') document.body.classList.toggle('covered', !!v); else if (what === 'locate') locate('peek'); else if (what === 'toast') toast(v); };
+    return { send, state, show() { on = true; if (!f) make(); else state(); }, hide() { if (!on) return; on = false; document.body.classList.remove('covered'); state(); }, back: () => up && f.contentWindow.onBack() };
+  })();
+
   /* ---------- messages from the phone ---------- */
   root.onNative = (what, v) => {
-    if (what === 'http') W.answer(v.id, v.ok, v.body);
-    else if (what === 'insets') { const r = document.documentElement.style; r.setProperty('--st', v.top + 'px'); r.setProperty('--sb', v.bottom + 'px'); }
+    if (what === 'http') { if (String(v.id)[0] === 'x') Tour.send('http', v); else W.answer(v.id, v.ok, v.body); }
+    else if (what === 'gpx' || what === 'mapylink' || what === 'text' || what === 'badfile') { if (tab !== 'tour') go('tour'); Tour.send(what, v); }
+    else if (what === 'insets') { const r = document.documentElement.style; r.setProperty('--st', v.top + 'px'); r.setProperty('--sb', v.bottom + 'px'); Tour.state(); }
     else if (what === 'location') {
       const w = why; why = v.more ? (w === 'map' ? w : 'keep') : ''; if (v.error) { if (w !== 'peek' && w !== 'keep') toast(T(v.error === 'fail' ? 'locFail' : 'locDenied')); if ($('#useGps')) saved(); if ($('#wLoc')) welcome(); if (w === 'map') Radar.here(null); return; }
       const g = prefs.gps, moved = !g || km(g.lat, g.lon, v.lat, v.lon) > 1.5; if (g && !moved && !v.cc && g.cc) { v.name = g.name; v.sub = g.sub; v.cc = g.cc; } /* keep the name we already know */ const renamed = g && g.name !== v.name; prefs.gps = { name: v.name, sub: v.sub || '', cc: v.cc || '', lat: v.lat, lon: v.lon, at: v.at }; save();
       if (w === 'use') choose('gps'); else if (prefs.sel === 'gps' && (moved || renamed || !F)) refresh(); else if (w !== 'map' && $('#aOn')) openSettings(); Radar.here(prefs.gps, w === 'map', v.more); hint();
     } else if (what === 'info') { if ($('#aOn')) { if (prefs.alerts.bg && !info().bg) { prefs.alerts.bg = false; save(); } openSettings(); } }
     else if (what === 'pause') { awake = false; motion(); Radar.pause(); }
-    else if (what === 'resume') { awake = true; motion(); if (F && now() - F.at > 10 * 6e4) refresh(); else if (F) draw(); if (!document.body.classList.contains('new')) whereabouts(); if ($('#aOn')) openSettings(); }
+    else if (what === 'resume') { awake = true; motion(); Tour.send('resume'); if (F && now() - F.at > 10 * 6e4) refresh(); else if (F) draw(); if (!document.body.classList.contains('new')) whereabouts(); if ($('#aOn')) openSettings(); }
   };
 
+  if (N && N.ready) N.ready();
   nav(); size(); document.fonts.ready.then(() => { if (!scene.running) scene.frame(scene.lastT || 1); }); motion(); refresh(); if (place()) whereabouts();
   setInterval(() => { if (awake && F && now() - F.at > 10 * 6e4) refresh(); }, 6e4);
 })(window);

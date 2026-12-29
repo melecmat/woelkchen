@@ -38,7 +38,7 @@
   const over = { show(im, b) {
     if (!styled) return; const s = map.getSource('rain'); if (b) s.setCoordinates([[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]]);
     if (im) { if (cv.width !== im.width || cv.height !== im.height) { cv.width = im.width; cv.height = im.height; } const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0); s.play(); map.once('render', () => s.pause()); map.triggerRepaint(); }
-    map.setPaintProperty('rain', 'raster-opacity', im ? 0.8 : 0);
+    map.setPaintProperty('rain', 'raster-opacity', im ? (mode === 'sat' ? 1 : 0.8) : 0);
   } };
 
   function recolour(img, kind) {
@@ -95,29 +95,35 @@
   const img = (u) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; const t = setTimeout(() => { i.src = ''; no(new Error('slow')); }, 25000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); no(new Error('img')); }; i.src = u; });
 
   /* ---------- which source fits the map section? ---------- */
+  // Satellites: Meteosat over Europe, Africa and the Atlantic, GOES over the Americas, Himawari over Asia. Each picture is one request.
+  const EUM = 'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/jpeg&crs=EPSG:3857&layers=mtg_fd:rgb_geocolour', GIBS = 'https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/jpeg&crs=EPSG:3857&layers=';
+  const eye = (c) => (c.lng > -48 && c.lng < 62 ? { u: EUM, by: 'Meteosat, © EUMETSAT', late: 14, step: 10 } : c.lng >= 62 || c.lng < -170 ? { u: GIBS + 'Himawari_AHI_Band13_Clean_Infrared', by: 'Himawari, NASA GIBS', late: 45, step: 10 } : { u: GIBS + (c.lng < -115 ? 'GOES-West_ABI_GeoColor' : 'GOES-East_ABI_GeoColor'), by: 'GOES, NOAA / NASA GIBS', late: 55, step: 10 }); let sky = null;
   const inIconEu = (c) => c.lat > 30 && c.lat < 70 && c.lng > -23 && c.lng < 62;
-  function pick() { const c = map.getCenter(); if (mode === 'live') return inRadar(c.lat, c.lng) && map.getZoom() >= 4 ? 'dwd' : 'rv'; return inIconEu(c) && map.getZoom() >= 3 ? 'iconeu' : 'icon'; }
+  function pick() { const c = map.getCenter(); if (mode === 'sat') return 'sky'; if (mode === 'live') return inRadar(c.lat, c.lng) && map.getZoom() >= 4 ? 'dwd' : 'rv'; return inIconEu(c) && map.getZoom() >= 3 ? 'iconeu' : 'icon'; }
 
   function plan(s) {
-    const n = now(); if (s === 'dwd') { const t = Math.floor(n / 3e5) * 3e5 - 3e5; const f = []; for (let m = -60; m <= 110; m += 10) f.push({ t: t + m * 6e4, kind: m <= 0 ? 'measured' : 'nowcast', layer: 'Niederschlagsradar', pal: 'dwd' }); return f; }
+    const n = now(); if (s === 'sky') { sky = eye(map.getCenter()); const st = sky.step * 6e4, t = Math.floor((n - sky.late * 6e4) / st) * st, f = []; for (let k = 12; k >= 0; k--) f.push({ t: t - k * st, kind: 'satSeen' }); return f; } if (s === 'dwd') { const t = Math.floor(n / 3e5) * 3e5 - 3e5; const f = []; for (let m = -60; m <= 110; m += 10) f.push({ t: t + m * 6e4, kind: m <= 0 ? 'measured' : 'nowcast', layer: 'Niederschlagsradar', pal: 'dwd' }); return f; }
     const h3 = s === 'icon', st = (h3 ? 3 : 1) * 36e5, f = []; let t = Math.ceil(n / st) * st; for (let k = 0; f.length < (h3 ? 20 : 36); k++) { f.push({ t, kind: 'icon', layer: h3 ? 'Icon_reg025_fd_sl_TOTPREC03H' : 'Icon-eu_reg00625_fd_sl_TOTPREC01H', pal: 'icon' }); t += st * (h3 ? 1 : k < 23 ? 1 : 3); } return f;
   }
   const merc = (lat, lon) => [lon * 111319.4908, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137];
   const view = () => { const b = map.getBounds(); return { w: b.getWest(), e: b.getEast(), s: b.getSouth(), n: b.getNorth() }; };
   function section() {
-    const v = view(), dx = (v.e - v.w) * 0.3, dy = (v.n - v.s) * 0.3, b = { w: Math.max(-180, v.w - dx), e: Math.min(180, v.e + dx), s: Math.max(-80, v.s - dy), n: Math.min(80, v.n + dy) }; const a = merc(b.s, b.w), z = merc(b.n, b.e), w = z[0] - a[0], h = z[1] - a[1], res = Math.max(w / 760, mode === 'live' ? 700 : 2500);
+    const v = view(), dx = (v.e - v.w) * 0.3, dy = (v.n - v.s) * 0.3, b = { w: Math.max(-180, v.w - dx), e: Math.min(180, v.e + dx), s: Math.max(-80, v.s - dy), n: Math.min(80, v.n + dy) }; const a = merc(b.s, b.w), z = merc(b.n, b.e), w = z[0] - a[0], h = z[1] - a[1], res = Math.max(w / (mode === 'sat' ? 900 : 760), mode === 'live' ? 700 : mode === 'sat' ? 550 : 2500);
     return { b, zoom: map.getZoom(), q: `&bbox=${a[0].toFixed(0)},${a[1].toFixed(0)},${z[0].toFixed(0)},${z[1].toFixed(0)}&width=${Math.max(64, Math.round(w / res))}&height=${Math.max(64, Math.round(h / res))}` };
   }
+
+  // where a satellite has a gap, the service sends a black picture
+  const spot = document.createElement('canvas'); spot.width = spot.height = 12; const blank = (i) => { const x = spot.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, 12, 12); return x.getImageData(0, 0, 12, 12).data.every((v, k) => k % 4 === 3 || v < 5); };
 
   async function reload() {
     if (!styled) return;
     const run = ++my, s = pick(); src = s; stop(); box = section(); const keepT = frames[at] && frames[at].t; if (worker) worker.postMessage({});
     if (s === 'rv') { frames = []; panel(true); world(run); return; }
     if (s === 'dwd') { frames = []; over.show(null, box.b); panel(true); let ok = false; try { ok = await german(run); } catch (e) { /* the map service below is slower but does the same */ } if (run !== my) return; if (ok) { panel(); show(at); warm(run); return; } box = section(); }
-    frames = plan(s); at = s === 'dwd' ? frames.findIndex((f) => f.kind === 'nowcast') - 1 : 0; if (keepT) { let k = 0; frames.forEach((f, i) => { if (Math.abs(f.t - keepT) < Math.abs(frames[k].t - keepT)) k = i; }); if (Math.abs(frames[k].t - keepT) < 36e5) at = k; }
+    frames = plan(s); at = s === 'dwd' ? frames.findIndex((f) => f.kind === 'nowcast') - 1 : s === 'sky' ? frames.length - 1 : 0; if (keepT && s !== 'sky') { let k = 0; frames.forEach((f, i) => { if (Math.abs(f.t - keepT) < Math.abs(frames[k].t - keepT)) k = i; }); if (Math.abs(frames[k].t - keepT) < 36e5) at = k; }
     over.show(null, box.b); panel(true); const order = frames.map((f, i) => i).sort((a, b) => Math.abs(a - at) - Math.abs(b - at)); let fail = 0, next = 0; const b = box;
-    const one = async () => { while (next < order.length && run === my) { const f = frames[order[next++]]; try { const i = await img(`${WMS}${b.q}&layers=dwd:${f.layer}&time=${new Date(f.t).toISOString()}`); if (run !== my) return; f.im = recolour(i, f.pal); if (frames[at] === f) show(at); bar(); } catch (e) { f.bad = true; fail++; if (frames[at] === f) panel(false, true); } } };
-    await Promise.all([one(), one(), one(), one(), one()]); if (run === my && fail > frames.length / 2) panel(false, true); else if (run === my) label();
+    const one = async () => { while (next < order.length && run === my) { const f = frames[order[next++]]; try { const i = await img(s === 'sky' ? `${sky.u}${b.q}&time=${new Date(f.t).toISOString().slice(0, 19)}Z` : `${WMS}${b.q}&layers=dwd:${f.layer}&time=${new Date(f.t).toISOString()}`); if (run !== my) return; if (s === 'sky' && blank(i)) throw Error('no picture'); f.im = s === 'sky' ? i : recolour(i, f.pal); if (frames[at] === f) show(at); bar(); } catch (e) { f.bad = true; fail++; if (run === my && s === 'sky' && frames[at] === f) { let k = frames.length - 1; while (k >= 0 && frames[k].bad) k--; if (k >= 0) show(k); else panel(false, true); } else if (frames[at] === f) panel(false, true); } } };
+    await Promise.all([one(), one(), one(), one(), one()]); if (run === my && s === 'sky' && fail && fail < frames.length) { const cur = frames[at]; frames = frames.filter((f) => !f.bad); at = Math.max(0, cur && !cur.bad ? frames.indexOf(cur) : frames.length - 1); fail = 0; panel(); show(at); } if (run === my && fail > frames.length / 2) panel(false, true); else if (run === my) label();
   }
   async function warm(run) { for (const f of frames) { if (run !== my) return; void f.im; await new Promise((ok) => setTimeout(ok, 15)); } }
   function show(i) {
@@ -125,7 +131,7 @@
     if (has(f)) over.show(f.im, box.b); label();
   }
   const has = (f) => frames.ready || !!f.q || src !== 'rv' && !!f.im;
-  function play() { if (playing) { stop(); label(); return; } playing = true; const step = () => { if (!playing) return; let n = (at + 1) % frames.length; for (let k = 0; k < frames.length && !has(frames[n]); k++) n = (n + 1) % frames.length; show(n); timer = setTimeout(step, n === frames.length - 1 ? 1300 : frames.ready ? 190 : src === 'iconeu' || src === 'icon' ? 420 : 330); }; step(); label(); }
+  function play() { if (playing) { stop(); label(); return; } playing = true; const step = () => { if (!playing) return; let n = (at + 1) % frames.length; for (let k = 0; k < frames.length && !has(frames[n]); k++) n = (n + 1) % frames.length; show(n); timer = setTimeout(step, n === frames.length - 1 ? 1300 : frames.ready ? 190 : src === 'iconeu' || src === 'icon' ? 420 : src === 'sky' ? 260 : 330); }; step(); label(); }
   function stop() { playing = false; clearTimeout(timer); }
 
   /* ---------- controls ---------- */
@@ -133,7 +139,7 @@
   function panel(loading, failed) {
     const p = $('#mapPanel'), n = frames.length; const q = (t) => (n > 1 ? (t - frames[0].t) / (frames[n - 1].t - frames[0].t) * 100 : 0); let tk = '';
     if (n) { const span = frames[n - 1].t - frames[0].t, days = span > 5e7, st = days ? 36e5 : 18e5, z = tz(); for (let t = Math.ceil(frames[0].t / st) * st; t <= frames[n - 1].t; t += st) { const x = q(t), h = hm(t, z); if (x < 5 || x > 95 || days && h !== '00:00' && h !== '12:00') continue; tk += `<span style="left:${x.toFixed(1)}%">${days ? `${fmt(t, z, { weekday: 'short' }).replace('.', '')} ${h.slice(0, 2)}` : h}</span>`; } }
-    p.innerHTML = `<div class="mp1"><button class="round" id="mPlay" aria-label="Play"></button><div class="w"><b id="mT"></b><span id="mK"></span></div>${swap()}</div>${n > 1 ? `<div class="slider" id="mS" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${n - 1}"><div class="rail"><i id="mB" style="left:0;width:0"></i></div>${src === 'dwd' || src === 'rv' ? `<div class="nowm" style="left:${q(now()).toFixed(1)}%"></div>` : ''}<div class="knob" id="mN"></div></div><div class="ticks num">${tk}</div>` : ''}<div class="scale"><span>${num(0.1, 1)}</span><div class="g">${SCALE.map((s) => `<i style="background:${s[1]}"></i>`).join('')}</div><span>100 mm/h</span></div><div class="credit">${{ dwd: 'Radar: Deutscher Wetterdienst, Bright Sky', rv: worldCredit(), iconeu: 'ICON-EU: Deutscher Wetterdienst', icon: 'ICON: Deutscher Wetterdienst (3 h)' }[src] || ''} · © OpenFreeMap, OpenMapTiles, OpenStreetMap</div>`;
+    p.innerHTML = `<div class="mp1"><button class="round" id="mPlay" aria-label="Play"></button><div class="w"><b id="mT"></b><span id="mK"></span></div>${swap()}</div>${n > 1 ? `<div class="slider" id="mS" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${n - 1}"><div class="rail"><i id="mB" style="left:0;width:0"></i></div>${src === 'dwd' || src === 'rv' ? `<div class="nowm" style="left:${q(now()).toFixed(1)}%"></div>` : ''}<div class="knob" id="mN"></div></div><div class="ticks num">${tk}</div>` : ''}<div class="scale"${src === 'sky' ? ' hidden' : ''}><span>${num(0.1, 1)}</span><div class="g">${SCALE.map((s) => `<i style="background:${s[1]}"></i>`).join('')}</div><span>100 mm/h</span></div><div class="credit">${{ dwd: 'Radar: Deutscher Wetterdienst, Bright Sky', rv: worldCredit(), sky: sky ? sky.by : '', iconeu: 'ICON-EU: Deutscher Wetterdienst', icon: 'ICON: Deutscher Wetterdienst (3 h)' }[src] || ''} · © OpenFreeMap, OpenMapTiles, OpenStreetMap</div>`;
     $('#mPlay').onclick = play; if ($('#mSrc')) $('#mSrc').onclick = () => { W.prefs.radar = used === 'eu' ? 'rv' : 'eu'; W.save(); reload(); }; p.dataset.state = failed ? 'bad' : loading ? 'load' : ''; const s = $('#mS'); if (s) { const go = (e) => { const r = s.getBoundingClientRect(), t = frames[0].t + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (frames[n - 1].t - frames[0].t); let k = 0; frames.forEach((f, i) => { if (Math.abs(f.t - t) < Math.abs(frames[k].t - t)) k = i; }); stop(); show(k); }; s.onpointerdown = (e) => { s.setPointerCapture(e.pointerId); go(e); s.onpointermove = go; }; s.onpointerup = s.onpointercancel = () => { s.onpointermove = null; }; s.onkeydown = (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); }; } bar(); label();
   }
   const NAMES = { rv: 'RainViewer', eu: 'EUMETNET OPERA', sat: 'LibreWXR, NOAA' }, SHORT = { rv: 'RainViewer', eu: 'EUMETNET' };
@@ -144,12 +150,12 @@
   const swap = () => (src !== 'rv' || !used || used === 'sat' || !map || !inEurope(map.getCenter()) ? '' : `<button class="chip" id="mSrc" aria-label="${T('otherRadar', { s: NAMES[used === 'eu' ? 'rv' : 'eu'] })}">${LI.swap}${SHORT[used]}</button>`);
   function bar() { const b = $('#mB'); if (!b || !frames.length) return; b.style.width = (frames.ready ? 100 : frames.filter(has).length / frames.length * 100) + '%'; b.className = src === 'dwd' || src === 'rv' ? '' : 'f'; }
   function label() {
-    const f = frames[at], a = $('#mT'), b = $('#mK'); if (!a) return; $('#mPlay').innerHTML = playing ? LI.pause : LI.play; const bad = $('#mapPanel').dataset.state === 'bad'; if (!f) { a.textContent = bad ? T('radarFail') : T('loadingR'); b.textContent = ''; return; }
-    const d = Math.round((f.t - now()) / 6e4), day = fmt(f.t, tz(), { weekday: 'short' }).replace('.', ''); a.textContent = Math.abs(d) <= (src === 'rv' ? 21 : 7) && f.kind === 'measured' && !(frames[at + 1] && frames[at + 1].kind === 'measured') ? T('now') : (Math.abs(d) > 300 ? day + ' ' : '') + hm(f.t, tz());
-    const rel = a.textContent === T('now') ? hm(f.t, tz()) : Math.abs(d) < 180 ? `${d > 0 ? '+' : '−'}${Math.abs(d)} min` : `${d > 0 ? '+' : '−'}${num(Math.abs(d) / 60)} h`; const ready = has(f); b.textContent = !ready ? (f.bad ? T('radarFail') : T('loadingR')) : `${T(used === 'sat' && src === 'rv' ? (f.kind === 'measured' ? 'satellite' : 'satFlow') : f.kind)} · ${rel}`; const k = $('#mN'); if (k && frames.length > 1) k.style.left = ((f.t - frames[0].t) / (frames[frames.length - 1].t - frames[0].t) * 100) + '%'; const s = $('#mS'); if (s) { s.setAttribute('aria-valuenow', at); s.setAttribute('aria-valuetext', hm(f.t, tz())); }
+    const f = frames[at], a = $('#mT'), b = $('#mK'); if (!a) return; $('#mPlay').innerHTML = playing ? LI.pause : LI.play; const bad = $('#mapPanel').dataset.state === 'bad', RF = src === 'sky' ? 'satNoPic' : 'radarFail'; if (!f) { a.textContent = bad ? T(RF) : T(mode === 'sat' ? 'loadingS' : 'loadingR'); b.textContent = ''; return; }
+    const d = Math.round((f.t - now()) / 6e4), day = fmt(f.t, tz(), { weekday: 'short' }).replace('.', ''); a.textContent = Math.abs(d) <= (src === 'rv' ? 21 : src === 'sky' ? 0 : 7) && f.kind === 'measured' && !(frames[at + 1] && frames[at + 1].kind === 'measured') ? T('now') : (Math.abs(d) > 300 ? day + ' ' : '') + hm(f.t, tz());
+    const rel = a.textContent === T('now') ? hm(f.t, tz()) : Math.abs(d) < 180 ? `${d > 0 ? '+' : '−'}${Math.abs(d)} min` : `${d > 0 ? '+' : '−'}${num(Math.abs(d) / 60)} h`; const ready = has(f); b.textContent = !ready ? (f.bad ? T(RF) : T(mode === 'sat' ? 'loadingS' : 'loadingR')) : `${T(used === 'sat' && src === 'rv' ? (f.kind === 'measured' ? 'satellite' : 'satFlow') : f.kind)} · ${rel}`; const k = $('#mN'); if (k && frames.length > 1) k.style.left = ((f.t - frames[0].t) / (frames[frames.length - 1].t - frames[0].t) * 100) + '%'; const s = $('#mS'); if (s) { s.setAttribute('aria-valuenow', at); s.setAttribute('aria-valuetext', hm(f.t, tz())); }
   }
-  function seg() { $('#radarMode').innerHTML = [['live', 'live'], ['model', 'model48']].map(([m, l]) => `<button data-m="${m}" aria-pressed="${mode === m}">${T(l)}</button>`).join(''); }
-  $('#radarMode').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.m === mode) return; mode = b.dataset.m; frames = []; seg(); if (mode === 'model' && map.getZoom() > 6) map.jumpTo({ zoom: 5 }); reload(); };
+  function seg() { $('#radarMode').innerHTML = [['live', 'live'], ['sat', 'satPic'], ['model', 'model48']].map(([m, l]) => `<button data-m="${m}" aria-pressed="${mode === m}">${T(l)}</button>`).join(''); }
+  $('#radarMode').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.m === mode) return; mode = b.dataset.m; frames = []; seg(); if (mode === 'model' && map.getZoom() > 6) map.jumpTo({ zoom: 5 }); lines(); reload(); };
   /* The round button goes to the phone's real position, whatever place the forecast shows. */
   let me = null; const fly = (g) => map && map.easeTo({ center: [g.lon, g.lat], zoom: mode === 'live' ? Math.max(7, map.getZoom()) : 5 });
   $('#mapHere').innerHTML = LI.locate; $('#mapHere').onclick = () => { if (!map) return; const g = W.prefs.gps; if (g) { dot(g); fly(g); } $('#mapHere').classList.add('busy'); App.locate('map'); };
@@ -158,8 +164,10 @@
   function pin(p) { const e = document.createElement('div'); e.className = 'pinm'; e.innerHTML = `<b>${esc(p.name)}</b><i></i>`; if (marker) marker.remove(); marker = p.id === 'gps' ? null : new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map); }
 
   function dress() { // after every (re)styling: rain layer back in, then load
-    styled = true; map.addSource('rain', { type: 'canvas', canvas: cv, animate: false, coordinates: [[0, 1], [1, 1], [1, 0], [0, 0]] }); map.addLayer({ id: 'rain', type: 'raster', source: 'rain', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 } }, 'state'); reload(); frames.born = now();
+    styled = true; map.addSource('rain', { type: 'canvas', canvas: cv, animate: false, coordinates: [[0, 1], [1, 1], [1, 0], [0, 0]] }); map.addLayer({ id: 'rain', type: 'raster', source: 'rain', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 } }, 'state'); lines(); reload(); frames.born = now();
   }
+  // On a satellite picture borders, roads and names need light colours, by day as well
+  function lines() { if (!styled) return; const s = mode === 'sat', n = style(App.theme() === 'night').layers; for (const l of n) for (const k of ['line-color', 'text-color', 'text-halo-color']) if (l.paint && l.paint[k]) map.setPaintProperty(l.id, k, s ? (k === 'text-halo-color' ? 'rgba(10,16,40,.75)' : k === 'line-color' ? (l.id === 'river' ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.55)') : '#ffffff') : l.paint[k]); }
   let lastPlace = '', tm, lib = null;
   // The map library is big. It is only read when the radar is opened, so the forecast starts quickly.
   const library = () => lib || (lib = new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/maplibre-gl.css'; document.head.append(l); const j = document.createElement('script'); j.src = 'vendor/maplibre-gl.js'; j.onload = ok; j.onerror = () => { lib = null; no(new Error('library')); }; document.body.append(j); }));

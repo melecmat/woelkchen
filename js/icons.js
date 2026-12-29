@@ -34,6 +34,7 @@
   root.LI = {
     home: L('<path d="M7 18.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.5 1.1 4 4 0 0 1-.6 7.9z"/>'),
     radar: L('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6.2"/>'),
+    tour: L('<path d="M2.500 19.500l6.500-12 4.300 7.400 2.400-3.900 5.800 8.500z"/><path d="M7 11.400l2 1.600 2-1.600"/>'),
     models: L('<path d="M3 17c3-1 4-9 8-9s4 6 10 3"/><path d="M3 12c4 2 6 5 10 4s5-9 8-10"/>'),
     gear: L('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>'),
     search: L('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),

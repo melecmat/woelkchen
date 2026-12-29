@@ -46,5 +46,5 @@
   let newer = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { onNative('pause'); return; } if (newer) { location.reload(); return; } onNative('resume'); if (reg) reg.update().catch(() => {}); });
   let reg = null; if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') addEventListener('load', () => { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').then((r) => { reg = r; }).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) newer = true; }); });
   addEventListener('DOMContentLoaded', offer);
-  root.WEB = { version: '1.2-4664746', installed, ios, t, locate, quiet, section, wire, offer };
+  root.WEB = { version: '2.1-48d769a', installed, ios, t, locate, quiet, section, wire, offer };
 })(window);
