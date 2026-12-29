@@ -46,7 +46,7 @@ def opening():
 def mapy():
     p=Page(); grabT(p); u='https://mapy.com/en/turisticka?planovani-trasy&rc='+pack([(50.0733,17.3056),(50.0831,17.2311)])+'&rs=coor&rs=coor&ri=&ri=&mrp=%7B%22c%22%3A132%7D&xc=%5B%5D'; say(u); sh('am','start','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',f"'Tour {u}'",'-n',P+'/.MainActivity'); time.sleep(7); shot('mapy'); ok=p.until(f"{t}.R&&{t}.R.q&&{t}.R.r.name!=='Teide Probe'&&__T.document.querySelector('#wait').hidden",75,'tour from the link'); time.sleep(3); shot('mapy_after')
     if not ok: sh('input','keyevent','4'); time.sleep(6); shot('mapy_closed')
-    p.until(f"{t}.wx.full",50,'everything there'); time.sleep(9); say(info(p)); shot('mapy_tour')
+    p.until(f"{t}.wx.full",50,'everything there'); time.sleep(6); shot('mapy_tour'); grabT(p); p.until(f"{t}&&{t}.M&&{t}.R&&{t}.R.q",40,'still there'); time.sleep(4); say(info(p),'context lost:',p.js("(()=>{const c=__T.document.querySelector('#map canvas');return (c.getContext('webgl2')||c.getContext('webgl')).isContextLost()})()")); shot('mapy_tour2')
 def file():
     open('t.gpx','w').write('<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Teide Probe</name><trkseg>'+''.join(f'<trkpt lat="{28.2235+i*.0011}" lon="{-16.6265-i*.0004+(i%2)*.0006}"/>' for i in range(44))+'</trkseg></trk></gpx>')
     adb('push','t.gpx','/sdcard/Download/probe.gpx'); sh('content','call','--uri','content://media','--method','scan_volume','--arg','external_primary'); time.sleep(3); q=sh('content','query','--uri','content://media/external/file','--projection','_id:_display_name','--where',"\"_display_name='probe.gpx'\""); i=re.search(r'_id=(\d+)',q); say(q.strip()); 
