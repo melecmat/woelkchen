@@ -207,5 +207,5 @@
   };
   window.onBack = () => { if (!$('sheet').hidden) { sheet(); return true; } if (S.draw) { endDraw(); return true; } if (S.pin) { S.pin = null; pinShow(); draw(); return true; } return false; };
   Land.store.get('routes').then((r) => { routes = r || []; if (S.rid && !route()) S.rid = ''; ready = true; words(); panel(); host('ready'); if (parent === window) onHost('state', { on: true, lang: 'de', theme: 'day', st: '10px', sb: '0px', place: { id: 'x', name: 'Zugspitze', lat: 47.42, lon: 10.98 } }); });
-  setInterval(() => { if (on && !document.hidden) fresh(); }, 10 * 6e4); window.__tour = { S, look, home, setTime, hit, open: open_, get M() { return M; }, get L() { return L; }, get R() { return R; }, get wx() { return wx; }, add, text, trail, nearby, draw };
+  setInterval(() => { if (on && !document.hidden) fresh(); }, 10 * 6e4); window.__tour = { S, look, home, setTime, hit, open: open_, get M() { return M; }, get L() { return L; }, get R() { return R; }, get wx() { return wx; }, get ren() { return ren; }, get cam() { return cam; }, get scene() { return scene; }, get mesh() { return mesh; }, add, text, trail, nearby, draw };
 }
