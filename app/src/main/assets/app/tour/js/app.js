@@ -29,7 +29,7 @@
   }
   function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; frame(); [line, line2].forEach((l) => l && l.material.resolution.set(w, h)); draw(); }
   // the free part of the screen lies between the top row and the panel: the middle of the picture goes there
-  function frame() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; const p = S.draw ? $('draw') : $('panel'), t = $('layers').getBoundingClientRect().bottom + 8, b = p.hidden ? h : p.getBoundingClientRect().top; cam.setViewOffset(w, h, 0, h / 2 - (t + Math.max(b, t + 120)) / 2, w, h); cam.free = Math.max(120, b - t) / h; draw(); }
+  function frame() { const w = box.clientWidth, h = box.clientHeight; if (!cam || !w || !h) return; const p = S.draw ? $('draw') : $('panel'), t = $('layers').getBoundingClientRect().bottom + 8, b = p.hidden ? h : p.getBoundingClientRect().top; cam.setViewOffset(w, h, 0, h / 2 - (t + Math.max(b, t + 120)) / 2, w, h); cam.free = Math.max(120, b - t) / h; draw(); }
   function dress() { if (!ren) return; const n = host_.theme === 'night', bg = new THREE.Color(css('--page')), wa = new THREE.Color(css('--sea')); ren.setClearColor(bg); sea.material.color = wa.clone().lerp(bg, 0.15); scene.fog = new THREE.Fog(bg, 130, 330); sea.material.needsUpdate = true; if (mat) { mat.uniforms.fc.value = L.sea ? wa.clone().lerp(bg, 0.15) : bg; mat.uniforms.dim.value = n ? 0.8 : 1; } if (CL) CL.tone(n); draw(); }
   function ground() { // the mesh of the area
     if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mat.uniforms.sh.value.dispose(); mat.dispose(); } if (CL) { CL.drop(); CL = null; }

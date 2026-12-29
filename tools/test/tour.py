@@ -28,7 +28,7 @@ async def main():
             except Exception as e: lines.append('Vorhersage fehlt '+str(e)[:80])
             if i<3:
                 await g.wait_for_timeout(2500); await g.screenshot(path=f'{O}/{k}_home.png'); s=g.locator('#cards .scroll').first
-                if await s.count(): await s.scroll_into_view_if_needed(); await g.wait_for_timeout(500); await g.screenshot(path=f'{O}/{k}_wind.png')
+                if await s.count(): await s.evaluate("e=>e.scrollIntoView({block:'center'})"); await g.wait_for_timeout(700); await g.screenshot(path=f'{O}/{k}_wind.png')
             if i in(0,1,7,8):
                 await g.click('#nav [data-tab=radar]'); await g.wait_for_timeout(4000); await g.click('#radarMode [data-m=sat]')
                 try: await g.wait_for_function("Radar.frames.length&&Radar.frames.filter(f=>f.im).length>=Radar.frames.length-2",timeout=60000)
