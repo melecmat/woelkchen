@@ -59,9 +59,11 @@
     const isle = w.sea && Math.abs(la0) < 42, last = (t, t0) => { const h = Math.abs(t - t0); return isle ? (0.5 + 0.5 * Math.exp(-h / 5)) * Math.max(0, Math.min(1, 1 - (h - 24) / 36)) : Math.exp(-((h / 4.4) ** 2)); }, NG = 24;
     let see = null; const raw = (x, y, t) => { const v = sky(t); return [mean(v.low, x, y, 5e3, 'c'), mean(v.low, x, y, 5e3, 'h'), mean(v.air, x, y, 9e3, 'b'), mean(v.air, x, y, 9e3, 'o')]; };
     if (w.seen && low.length && have.length) {
-      const q = w.seen, h = q.half, dl = new Float32Array(NG * NG), dh = new Float32Array(NG * NG); let said = 0;
-      for (let k = 0; k < NG * NG; k++) { const [l, u] = raw(h * (2 * (k % NG + 0.5) / NG - 1), -h * (2 * ((k / NG | 0) + 0.5) / NG - 1), q.t); said += 100 - (100 - l) * (100 - u) / 100; if (q.c[k] < 0) continue; const c = q.c[k] / 100, f = q.l[k] >= 0 ? q.l[k] / 100 : l + u > 0 ? l / (l + u * (1 - l / 100)) : 1; dl[k] = 100 * c * f + c * (1 - f) * l - l; dh[k] = 100 * c * (1 - f) - u; } // under high clouds the low ones stay as calculated
-      const m = raw(0, 0, q.t), mt = Math.max(m[3], m[2] + 150); see = { t: q.t, half: h, dl, dh, all: q.all, said: said / NG / NG, how: q.how, top: q.top, mt, dt: q.top ? Math.max(-1500, Math.min(1500, q.top - mt)) : 0 };
+      const q = w.seen, h = q.half, dl = new Float32Array(NG * NG), dh = new Float32Array(NG * NG), dt = new Float32Array(NG * NG), blind = []; let said = 0;
+      for (let k = 0; k < NG * NG; k++) { const [l, u, lo, up] = raw(h * (2 * (k % NG + 0.5) / NG - 1), -h * (2 * ((k / NG | 0) + 0.5) / NG - 1), q.t); said += 100 - (100 - l) * (100 - u) / 100; if (q.top) dt[k] = Math.max(-2500, Math.min(2500, q.top - Math.max(up, lo + 150))); if (q.c[k] < 0) { blind.push(k); continue; } const c = q.c[k] / 100, f = q.l[k] >= 0 ? q.l[k] / 100 : l + u > 0 ? l / (l + u * (1 - l / 100)) : 1; dl[k] = 100 * c * f + c * (1 - f) * l - l; dh[k] = 100 * c * (1 - f) - u; } // under high clouds the low ones stay as calculated
+      // where the satellite is not sure, the difference seen around it counts
+      const sure = new Set(blind); for (const k of blind) { let g = 0, a = 0, b = 0; for (let n = 0; n < NG * NG; n++) if (!sure.has(n)) { const e = 1 / ((n % NG - k % NG) ** 2 + ((n / NG | 0) - (k / NG | 0)) ** 2) ** 2; g += e; a += e * dl[n]; b += e * dh[n]; } if (g) { dl[k] = a / g; dh[k] = b / g; } }
+      let mt = 0; if (q.top) for (let k = 0; k < NG * NG; k++) mt += (q.top - dt[k]) / NG / NG; see = { t: q.t, half: h, dl, dh, dt, all: q.all, said: said / NG / NG, how: q.how, top: q.top, mt };
     }
     const grid = (a, x, y) => { const u = Math.max(0, Math.min(NG - 1.001, (x / see.half + 1) / 2 * NG - 0.5)), v = Math.max(0, Math.min(NG - 1.001, (1 - y / see.half) / 2 * NG - 0.5)), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * NG + i; return (a[k] * (1 - f) + a[k + 1] * f) * (1 - g) + (a[k + NG] * (1 - f) + a[k + NG + 1] * f) * g; };
     const told = see || !low.length || !have.length ? [] : st.filter((s) => s.cov != null).map((s) => ({ x: s.x, y: s.y, h: s.h, d: s.cov - raw(s.x, s.y, s.h)[0] })), pct = (v) => Math.max(0, Math.min(100, v));
@@ -69,7 +71,7 @@
       if (!have.length || !low.length || t > endC + 3) return null; const v = sky(t); let b = mean(v.air, x, y, 9e3, 'b'); const o = mean(v.air, x, y, 9e3, 'o');
       if (ceil.length) { let s = 1 / (35e3 ** 2), r = 0; for (const q of ceil) { const g = 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + 1e6); s += g; r += g * q.d; } b += r / s * Math.exp(-Math.abs(t - tobs) / (w.sea ? 24 : 8)); }
       let c = mean(v.low, x, y, 5e3, 'c'), h = mean(v.low, x, y, 5e3, 'h'), top = Math.max(o, b + 150);
-      if (see) { const f = last(t, see.t); c = pct(c + f * grid(see.dl, x, y)); h = pct(h + Math.exp(-(((t - see.t) / 4.4) ** 2)) * grid(see.dh, x, y)); if (see.top) { top += f * see.dt; b = Math.min(b, top - 120); } }
+      if (see) { const f = last(t, see.t); c = pct(c + f * grid(see.dl, x, y)); h = pct(h + Math.exp(-(((t - see.t) / 4.4) ** 2)) * grid(see.dh, x, y)); if (see.top) { top += f * grid(see.dt, x, y); b = Math.min(b, top - 120); } }
       else if (told.length) { let s = 1 / (25e3 ** 2), r = 0; for (const q of told) { const g = 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + 4e6); s += g; r += g * q.d * last(t, q.h); } c = pct(c + r / s); }
       return { base: b, top: Math.max(top, b + 120), cover: c, high: h };
     }
