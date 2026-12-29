@@ -1,0 +1,36 @@
+
+## opening
+page: after 1.8 s
+Chrome/124
+forecast: after 3.6 s
+frame: after 3.4 s
+Tour shows weather: after 14.3 s
+everything there: after 4.8 s
+{"tour":null,"src":null,"pts":null,"stats":"","read":"","sky":"","obs":{"met":true,"om":true,"prof":true,"obs":5},"err":{"n":5,"raw":0.6650804548332999,"loo":0.6326472624874168}}
+[["Karlova Studánka",795,3.4,1.1],["Suchá Rudná, Hubertka",956,0.1,-0.3],["Praděd",1490,-3.5,-3.6],["Malý Děd",1367,-2.9,-3],["Jelení studánka",1238,-1.8,-2.2]]
+pictures in 3 s while turning 6
+step in time takes ms 341
+
+## file
+Row: 0 _id=1000000018, _display_name=probe.gpx
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/gpx+xml flg=0x1 cmp=de.melec.woelkchen/.MainActivity }
+tour from the file: after 11.0 s
+STEP FAILED file WebSocketConnectionClosedException('Connection to remote host was lost.')
+
+## sheet_and_back
+STEP FAILED sheet_and_back RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## restart
+STEP FAILED restart RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## offline
+STEP FAILED offline RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## satellite
+STEP FAILED satellite RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+## mapy
+STEP FAILED mapy RuntimeError("URLError(ConnectionRefusedError(111, 'Connection refused'))")
+
+memory []
+crashes: []
