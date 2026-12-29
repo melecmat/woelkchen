@@ -1,4 +1,6 @@
 #!/bin/bash
 M=$(cat tools/probe/mode.txt); [ "$M" = none ] && exit 0
-pip install -q playwright && playwright install --with-deps chromium > /dev/null 2>&1
+pip install -q playwright pillow
+if [ "$M" = web ]; then playwright install --with-deps webkit > /dev/null 2>&1; python3 tools/web.py /tmp/dist && python3 tools/test/web.py /tmp/dist "$1" webkit live; exit; fi
+playwright install --with-deps chromium > /dev/null 2>&1
 python3 tools/test/tour.py "$1" $M
