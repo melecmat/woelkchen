@@ -12,6 +12,7 @@ def net(u):
         with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Woelkchen/2.0 (test; github.com/melecmat/woelkchen)'}),timeout=30) as r: return dict(ok=True,body=r.read().decode('utf8','replace'))
     except Exception as e: return dict(ok=False,body=('HTTP %s'%e.code) if hasattr(e,'code') else str(e))
 P=[('teneriffa','Puerto de Santiago',28.2366,-16.8408,'es'),('zugspitze','Garmisch-Partenkirchen',47.4917,11.0955,'de'),('oetztal','Sölden',46.9655,11.0074,'at'),('zermatt','Zermatt',46.0207,7.7491,'ch'),('praded','Karlova Studánka',50.0733,17.3056,'cz'),('dolomiten','Cortina',46.5405,12.1357,'it'),('innsbruck','Innsbruck',47.2682,11.3923,'at'),('cusco','Cusco',-13.5226,-71.9673,'pe'),('chiangmai','Chiang Mai',18.7904,98.9847,'th'),('muenchen','München',48.1374,11.5755,'de')]
+if MODE=='sky': P=[('t17','Puerto de Santiago',28.2366,-16.8408,'es'),('t15','Puerto de Santiago',28.2366,-16.8408,'es'),('jetzt','Puerto de Santiago',28.2366,-16.8408,'es'),('innsbruck','Innsbruck',47.2682,11.3923,'at'),('praded','Karlova Studánka',50.0733,17.3056,'cz'),('chiangmai','Chiang Mai',18.7904,98.9847,'th'),('cusco','Cusco',-13.5226,-71.9673,'pe')]
 if MODE=='quick': P=[(q[0]+str(z),)+q[1:] for z,q in enumerate(P[:1]*3)]+[('lang','Znojmo',48.855,16.049,'cz')]
 NATIVE="""(()=>{let prefs=%s;window.Native={loadPrefs:()=>JSON.stringify(prefs),savePrefs:s=>{prefs=JSON.parse(s)},info:()=>JSON.stringify({lang:'de',notif:false,battery:true,loc:false,bg:false,widget:false,xiaomi:false,version:'2.0'}),http:(id,u)=>{(window.top.__net)(u).then(r=>window.top.onNative('http',{id,...r}))},saveMix(){},locate(){},locateNow(){},bars(){},ready(){},openUrl(){},paste(){window.top.onNative('text',window.top.__clip||'')},mapy(u){window.top.__mapy=u}}})()"""
 async def main():
@@ -25,13 +26,15 @@ async def main():
             loop=asyncio.get_event_loop(); await c.expose_function('__net',lambda u:loop.run_in_executor(None,net,u))
             pl=dict(id=k,name=n,sub='',cc=cc,lat=la,lon=lo); lang='de' if i%3!=1 else 'cs'
             await c.add_init_script(NATIVE%json.dumps(dict(places=[pl],sel=k,lang=lang if MODE!='quick' else 'de',model='mix')))
+            if k in('t17','t15'): await c.add_init_script("(()=>{const R=Date,o=(()=>{const d=new R();d.setUTCHours(%s,24,0,0);return d.getTime()-R.now()})();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+o)}static now(){return R.now()+o}}window.Date=D})()"%k[1:])
             await g.goto('http://127.0.0.1:8137/app/index.html')
             try: await g.wait_for_function('window.App&&App.F',timeout=45000)
             except Exception as e: lines.append('Vorhersage fehlt '+str(e)[:80])
+            if MODE=='sky': await g.wait_for_timeout(9000); print(k,'JETZT',await g.evaluate("JSON.stringify([App.F.cur.kind,App.F.cur.code,App.F.hours.slice(App.F.hi,App.F.hi+4).map(x=>x.kind+' '+x.cloud)])"),await g.evaluate(f"Seen.at({la},{lo}).then(x=>JSON.stringify(x))"),flush=True)
             if i<3:
                 await g.wait_for_timeout(2500); await g.screenshot(path=f'{O}/{k}_home.png'); s=g.locator('#cards .scroll').first
                 if await s.count(): await s.evaluate("e=>e.scrollIntoView({block:'center'})"); await g.wait_for_timeout(700); await g.screenshot(path=f'{O}/{k}_wind.png')
-            if i in(0,7,8):
+            if i in(0,7,8) and MODE!='sky':
                 await g.click('#nav [data-tab=radar]'); await g.wait_for_timeout(4000); await g.click('#radarMode [data-m=sat]')
                 try: await g.wait_for_function("Radar.frames.length&&Radar.frames.filter(f=>f.im).length>=Radar.frames.length-2",timeout=60000)
                 except Exception: lines.append('Satellit unvollständig')
@@ -47,6 +50,7 @@ async def main():
                 except Exception: lines.append('nicht alles da')
                 await g.wait_for_timeout(1500)
                 print(k,'TOUR',round(time.time()-t0),'s',await f.evaluate("""()=>{const t=__tour,M=t.M,L=t.L,o={cell:Math.round(L.cell),w:L.w,hi:Math.round(L.hi),lo:Math.round(L.lo),sea:L.sea,names:L.names.length,cells:M.cells.map(c=>Math.round(c.z)+'/'+c.e.toFixed(1)).join(' '),src:t.wx.src,err:M.err,ceil:M.ceil.map(c=>[c.name,Math.round(c.obs),Math.round(c.m)]),cloud:document.querySelector('#cloudline').textContent,hours:Math.round(M.T1-M.T0)};return JSON.stringify(o)}"""),flush=True)
+                print(k,'HIMMEL',await f.evaluate("""()=>{const M=__tour.M,s=M.see,o=s&&{t:new Date(s.t*36e5).toISOString().slice(11,16),all:s.all,said:Math.round(s.said),how:s.how,top:s.top,mt:Math.round(s.mt)};const row=(h)=>{const c=M.clouds(-8000,-6000,__tour.S.start+h);return c&&[h,Math.round(c.cover),Math.round(c.high),Math.round(c.base),Math.round(c.top)]};return JSON.stringify([o,document.querySelector('#cloudline').textContent,[0,3,6,12,24,48].map(row),M.st.filter(x=>x.cov!=null).map(x=>[x.name,x.cov])])}"""),flush=True)
                 print(k,'PUNKTE',await f.evaluate('__tour.wx.cells.length'),'STATIONEN',await f.evaluate("JSON.stringify(__tour.M.st.map(s=>[s.name,Math.round(s.z),Math.round(__hAt?0:0),+s.t.toFixed(1),+s.m.toFixed(1),+s.loo.toFixed(1)]))".replace("Math.round(__hAt?0:0),","")),flush=True)
                 await g.screenshot(path=f'{O}/{k}_tour.png')
                 # a tour from the summit down, as GPX text through the same door as a shared file

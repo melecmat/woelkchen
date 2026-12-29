@@ -55,10 +55,23 @@
     function sky(t) { t = Math.round(t * 4) / 4; let v = skies.get(t); if (v) return v; v = { air: have.map((c) => ({ x: c.x, y: c.y, b: clampAt(c.s, t, 1), o: clampAt(c.s, t, 2) })), low: low.map((c) => ({ x: c.x, y: c.y, c: clampAt(c.s, t, 7), h: clampAt(c.s, t, 8) })) }; if (skies.size > 400) skies.clear(); skies.set(t, v); return v; }
     const ceil = have.length ? st.filter((s) => s.ceil > 0).map((s) => ({ x: s.x, y: s.y, h: s.h, name: s.name, obs: s.ceil, m: mean(sky(s.h).air, s.x, s.y, 9e3, 'b') })) : [];
     ceil.forEach((c) => { c.d = Math.max(-1200, Math.min(1200, c.obs - c.m)); });
+    // What was seen, minus what the models had said for that moment. On islands in the trade wind that helps for a day, elsewhere for some hours (both fitted on 12 days).
+    const isle = w.sea && Math.abs(la0) < 42, last = (t, t0) => { const h = Math.abs(t - t0); return isle ? (0.5 + 0.5 * Math.exp(-h / 5)) * Math.max(0, Math.min(1, 1 - (h - 24) / 36)) : Math.exp(-((h / 4.4) ** 2)); }, NG = 24;
+    let see = null; const raw = (x, y, t) => { const v = sky(t); return [mean(v.low, x, y, 5e3, 'c'), mean(v.low, x, y, 5e3, 'h'), mean(v.air, x, y, 9e3, 'b'), mean(v.air, x, y, 9e3, 'o')]; };
+    if (w.seen && low.length && have.length) {
+      const q = w.seen, h = q.half, dl = new Float32Array(NG * NG), dh = new Float32Array(NG * NG); let said = 0;
+      for (let k = 0; k < NG * NG; k++) { const [l, u] = raw(h * (2 * (k % NG + 0.5) / NG - 1), -h * (2 * ((k / NG | 0) + 0.5) / NG - 1), q.t); said += 100 - (100 - l) * (100 - u) / 100; if (q.c[k] < 0) continue; const c = q.c[k] / 100, f = q.l[k] >= 0 ? q.l[k] / 100 : l + u > 0 ? l / (l + u * (1 - l / 100)) : 1; dl[k] = 100 * c * f + c * (1 - f) * l - l; dh[k] = 100 * c * (1 - f) - u; } // under high clouds the low ones stay as calculated
+      const m = raw(0, 0, q.t), mt = Math.max(m[3], m[2] + 150); see = { t: q.t, half: h, dl, dh, all: q.all, said: said / NG / NG, how: q.how, top: q.top, mt, dt: q.top ? Math.max(-1500, Math.min(1500, q.top - mt)) : 0 };
+    }
+    const grid = (a, x, y) => { const u = Math.max(0, Math.min(NG - 1.001, (x / see.half + 1) / 2 * NG - 0.5)), v = Math.max(0, Math.min(NG - 1.001, (1 - y / see.half) / 2 * NG - 0.5)), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * NG + i; return (a[k] * (1 - f) + a[k + 1] * f) * (1 - g) + (a[k + NG] * (1 - f) + a[k + NG + 1] * f) * g; };
+    const told = see || !low.length || !have.length ? [] : st.filter((s) => s.cov != null).map((s) => ({ x: s.x, y: s.y, h: s.h, d: s.cov - raw(s.x, s.y, s.h)[0] })), pct = (v) => Math.max(0, Math.min(100, v));
     function clouds(x, y, t) {
       if (!have.length || !low.length || t > endC + 3) return null; const v = sky(t); let b = mean(v.air, x, y, 9e3, 'b'); const o = mean(v.air, x, y, 9e3, 'o');
       if (ceil.length) { let s = 1 / (35e3 ** 2), r = 0; for (const q of ceil) { const g = 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + 1e6); s += g; r += g * q.d; } b += r / s * Math.exp(-Math.abs(t - tobs) / (w.sea ? 24 : 8)); }
-      return { base: b, top: Math.max(o, b + 150), cover: mean(v.low, x, y, 5e3, 'c'), high: mean(v.low, x, y, 5e3, 'h') };
+      let c = mean(v.low, x, y, 5e3, 'c'), h = mean(v.low, x, y, 5e3, 'h'), top = Math.max(o, b + 150);
+      if (see) { const f = last(t, see.t); c = pct(c + f * grid(see.dl, x, y)); h = pct(h + Math.exp(-(((t - see.t) / 4.4) ** 2)) * grid(see.dh, x, y)); if (see.top) { top += f * see.dt; b = Math.min(b, top - 120); } }
+      else if (told.length) { let s = 1 / (25e3 ** 2), r = 0; for (const q of told) { const g = 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + 4e6); s += g; r += g * q.d * last(t, q.h); } c = pct(c + r / s); }
+      return { base: b, top: Math.max(top, b + 120), cover: c, high: h };
     }
     const wet = (p, z, c) => (c && c.cover >= 20 && z > c.top + 100 && c.high < 50 ? 0 : p); // no rain above the clouds it falls from
     const chill = (T, W) => (T <= 10 && W > 4.8 ? Math.min(T, 13.12 + 0.6215 * T - 11.37 * W ** 0.16 + 0.3965 * T * W ** 0.16) : T);
@@ -67,7 +80,7 @@
       const c = clouds(x, y, t), T = f.P(z) + r / s + corr(x, y, z) * fade(t), dry = wet(1, z, c) === 0; W /= s;
       return { T, W, F: chill(T, W), dir: (Math.atan2(-sx, -sy) / rad + 360) % 360, cloud: cl / s, rain: dry ? 0 : p / s, risk: ps ? (dry ? 0 : pr / ps) : null, sky: c, at: c && c.cover >= 30 ? (z < c.base ? 'under' : z > c.top ? 'over' : 'in') : '' };
     }
-    return { T0, T1, cells, st, field, fade, corr, query, chill, err, wt, tobs, base, clouds, wet, ceil, hasSky: have.length > 0 && low.length > 0 };
+    return { T0, T1, cells, st, field, fade, corr, query, chill, err, wt, tobs, base, clouds, wet, ceil, see, hasSky: have.length > 0 && low.length > 0 };
   }
   root.Model = { build, proj, geo, origin }; if (typeof module !== 'undefined') module.exports = root.Model;
 })(typeof window !== 'undefined' ? window : globalThis);

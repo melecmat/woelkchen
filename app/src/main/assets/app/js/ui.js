@@ -197,17 +197,25 @@
   }
   $('#cards').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
 
+  /* The satellite has the last word about the sky of this moment, but only when the case is clear: a closed layer of low clouds, or none at all.
+     Thin high clouds stay with the models, because the sun shines through them. */
+  function glance(F, s) {
+    if (!s || now() - s.t > 1.5 * H) return; const dry = { clear: 1, partly: 1, cloudy: 1 }, set = (x, k) => { if (x && dry[x.kind]) x.kind = k; }, next = F.hours.slice(F.hi, F.hi + 3);
+    if (s.c >= 0.85 && s.low >= 0.6) { set(F.cur, 'cloudy'); next.forEach((x) => set(x, 'cloudy')); } else if (s.c <= 0.06) { set(F.cur, 'clear'); next.slice(0, 2).forEach((x) => set(x, 'clear')); } else if (s.c >= 0.35 && s.low >= 0.6 && F.cur.kind === 'clear') F.cur.kind = 'partly';
+  }
+
   /* ---------- loading: show the quick parts first, add the rest as it arrives ---------- */
   let ticket = 0;
   async function refresh(force) {
     const my = ++ticket, p = place(); if (!p) return welcome(); $('#home').classList.remove('empty'); document.body.classList.remove('new'); const part = { mods: W.peek('x:' + pk(p)), ens: W.peek('e:' + pk(p)), weeks: W.peek('w:' + pk(p)), learned: Learn.table(p) };
     const old = W.peek('m:' + pk(p)); let main = old; let nc = null;
-    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); draw(); };
+    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); glance(F, part.seen); draw(); };
     if (old && now() - old.at < 6 * H) show(); else if (!F || F.p.id !== p.id) splash(p);
     try { main = await load.main(p, force); } catch (e) { if (my !== ticket) return; if (old) { main = Object.assign({ stale: true }, old); show(); } else splash(p, true); return; }
     if (my !== ticket) return; show();
     const jobs = [W.nowcast(p, main, force).then((x) => { nc = x; }), load.models(p, force).then((x) => { part.mods = x; }), load.ens(p).then((x) => { part.ens = x; }), load.weeks(p).then((x) => { part.weeks = x; })];
     jobs.push(jobs[1].then(() => Promise.allSettled(jobs.slice(0, 4))).then(() => (my === ticket ? Learn.learn(p, main.d.elevation) : null)).then((x) => { if (x) part.learned = x; }));
+    jobs.push(Seen.at(p.lat, p.lon).then((x) => { part.seen = x; }));
     let pend = false; jobs.forEach((j) => j.then(() => { if (!pend) { pend = true; setTimeout(() => { pend = false; const top = $('#home').scrollTop, open = [...document.querySelectorAll('.day[aria-expanded=true]')].map((b) => b.dataset.day); const sx = document.querySelector('#cards .scroll'), sl = sx ? sx.scrollLeft : 0; show(); open.forEach((i) => { const b = document.querySelector(`.day[data-day="${i}"]`); if (b) b.click(); }); const s2 = document.querySelector('#cards .scroll'); if (s2) s2.scrollLeft = sl; $('#home').scrollTop = top; }, 120); } }).catch(() => { /* the main forecast stands on its own */ }));
     await Promise.allSettled(jobs);
   }
