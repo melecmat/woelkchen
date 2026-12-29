@@ -206,6 +206,9 @@
   $('days').onclick = (e) => { const d = e.target.dataset.d; if (d) setTime(+d + Math.round(S.start - midnight(S.start))); }; $('hour').oninput = (e) => setTime(midnight(S.start) + +e.target.value); $('nowB').onclick = () => setTime(Math.floor(Date.now() / H)); $('pick').onclick = $('ttl').onclick = () => sheet(true); $('more').onclick = () => { S.big = !S.big; panel(); keep(); }; $('flip').onclick = () => { S.flip = !S.flip; pickRoute(); }; $('pace').onclick = () => { S.pace = { 1: 0.8, 0.8: 1.25, 1.25: 1 }[S.pace] || 1; $('pace').textContent = T({ 1.25: 'slow', 1: 'normal', 0.8: 'fast' }[S.pace]); calc(); refresh(); keep(); }; $('tabd').ontoggle = info; $('waitR').onclick = () => open_(true);
   { const s = $('prof'), go = (i) => { S.pos = Math.max(0, Math.min(R.X.length - 1, i < 0 ? R.X.length - 1 : i)); S.t = Math.min(M.T1, S.start + R.t[S.pos] * S.pace); title(); paint(); ladder(); chart(); info(); draw(); }, scrub = (e) => { if (!R || !R.rw) return; const b = s.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - b.left - R.l) / R.rw)) * R.km; go(R.K.findIndex((v) => v >= k - 1e-6)); }; let down = false; s.onpointerdown = (e) => { down = true; s.setPointerCapture(e.pointerId); scrub(e); }; s.onpointermove = (e) => { if (down) scrub(e); }; s.onpointerup = s.onpointercancel = () => { down = false; }; s.onkeydown = (e) => { const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (d && R) { e.preventDefault(); go(Math.max(0, Math.max(0, S.pos) + d)); } }; new ResizeObserver(() => { chart(); frame(); ladder(); }).observe($('panel')); }
 
+  // A slow finger is still a finger: a long press on a button counts as a tap (as in ui.js).
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('input')) return; e.preventDefault(); const b = e.target.closest('button'); if (b) b.click(); });
+
   /* ---------- Wölkchen speaks ---------- */
   let ready = false;
   window.onHost = (what, v) => {
