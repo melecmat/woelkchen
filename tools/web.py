@@ -25,7 +25,7 @@ s=s.replace('<link rel="stylesheet" href="app.css">','''<link rel="preload" href
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="web.css">''').replace('<script src="js/scene.js">','<script src="web.js"></script>\n<script src="js/scene.js">'); assert 'web.js' in s and 'web.css' in s; open(p,'w').write(s)
-fs=sorted(os.path.relpath(os.path.join(d,f),out) for d,_,n in os.walk(out) if '.git' not in d.split(os.sep) for f in n); h=hashlib.sha256()
+fs=sorted(os.path.relpath(os.path.join(d,f),out) for d,_,n in os.walk(out) if '.git' not in d.split(os.sep) for f in n if f not in('.git','.nojekyll','README.md')); h=hashlib.sha256()
 for f in fs: h.update(f.encode()); h.update(open(f'{out}/{f}','rb').read())
 name=re.search(r"versionName '([^']+)'",open('app/build.gradle').read()).group(1); v=name+'-'+h.hexdigest()[:7]
 for f in('web.js','sw.js'): t=open(f'{out}/{f}').read().replace('__VERSION__',v).replace('__FILES__',json.dumps(['./']+[x for x in fs if x not in('index.html','sw.js')])); open(f'{out}/{f}','w').write(t)
