@@ -1,6 +1,8 @@
 #!/bin/bash
 # Runs inside the Android emulator job.
 pip install -q websocket-client
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk && timeout 900 python3 tools/phone/try.py 2>&1 | tee shots/phone.txt
-adb logcat -d -v brief | grep -E "AndroidRuntime|WoelkMapy|chromium.*(ERROR|CONSOLE)|de.melec.woelkchen.*(Exception|Error)" | cut -c1-400 | tail -90 > shots/logcat.txt
-echo done
+adb logcat -c; adb logcat -v brief > /tmp/all.txt 2>&1 &
+( while true; do date +%T; free -m | sed -n 2p; ps aux --sort=-rss | awk 'NR==2{print $6/1024" MB "$11}'; sleep 5; done ) > shots/memory.txt 2>&1 &
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk && timeout 700 python3 tools/phone/try.py 2>&1 | tee shots/phone.txt
+grep -E "AndroidRuntime|WoelkMapy|chromium|de.melec.woelkchen.*(Exception|Error)|libc|DEBUG|lowmemory|gralloc|EGL" /tmp/all.txt | cut -c1-300 | tail -120 > shots/logcat.txt; tail -40 /tmp/all.txt | cut -c1-240 > shots/last.txt
+timeout 10 adb get-state; kill %1 %2; timeout 20 adb -s emulator-5554 emu kill; pkill -9 -f qemu-system; echo done
