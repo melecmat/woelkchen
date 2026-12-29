@@ -76,6 +76,8 @@ svg text{font-family:var(--text);font-weight:700;fill:var(--soft);font-size:12px
 svg text.t{font-family:var(--disp);font-weight:500;fill:var(--ink);font-size:15px}
 svg text.w{fill:var(--wetText)}
 svg text.d{fill:var(--ink);font-weight:800}
+svg text.f{opacity:.55}
+.leg{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px;font-size:12.5px;color:var(--soft)}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:11px;height:13px;border-radius:3px;flex:none}
 
 .scroll{overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 10px}
 
@@ -84,10 +86,12 @@ svg text.d{fill:var(--ink);font-weight:800}
 .day .n{font:500 16px/1.15 var(--disp)}
 .day .n small{display:block;font:700 12px/1.2 var(--text);color:var(--soft)}
 .day .p{font-size:12.5px;line-height:1.2;font-weight:800;color:var(--wetText);text-align:center}
+.day .p.few{color:var(--soft)}
 .day .p small{display:block;font-size:11.5px;color:var(--soft);font-weight:700}
 .day .lo,.day .hi{font:500 16px/1 var(--disp);text-align:right}
 .day .lo{color:var(--soft)}
 .bar{position:relative;height:22px;margin:0 8px}
+.bar.wy{height:40px}.bar em{position:absolute;left:-2px;bottom:0;display:flex;align-items:center;gap:4px;font:800 12px/16px var(--text);color:var(--ink);white-space:nowrap}.bar em .li{width:17px;height:17px;color:var(--c)}
 .bar i{position:absolute;top:8px;height:7px;border-radius:4px;background:var(--warm)}
 .bar u{position:absolute;top:10.5px;height:2px;background:var(--whisk);border-radius:1px}
 .bar u::before,.bar u::after{content:"";position:absolute;top:-3px;width:2px;height:8px;background:var(--whisk);border-radius:1px}
@@ -97,6 +101,7 @@ svg text.d{fill:var(--ink);font-weight:800}
 .six .wi{width:28px;height:28px;margin:2px auto}
 .six b{display:block;font:500 15px/1.3 var(--disp);color:var(--ink)}
 .six em{font-style:normal;color:var(--wetText);font-weight:800;font-size:11.5px;display:block;min-height:16px}
+.six div>svg:not(.wi){display:block;margin:3px auto 0}.six span{font-weight:700;font-size:11.5px}.six span.g{color:var(--ink);font-weight:800}
 .facts{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:10px;font-size:13.5px;color:var(--soft)}
 .facts b{color:var(--ink);font-weight:800}
 
