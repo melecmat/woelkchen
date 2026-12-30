@@ -68,7 +68,7 @@ def calm(p):
 def sea():
     p=Page(); calm(p); p.js("window.__lt=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push(Math.round(e.duration)))).observe({entryTypes:['longtask']});0"); p.js("App.go('home');W.prefs.places=[{id:'sy',name:'List auf Sylt',sub:'',cc:'DE',lat:55.017,lon:8.44}];W.prefs.sel='sy';W.save();App.refresh();0"); p.until("App.F&&App.F.p.id==='sy'&&!!document.querySelector('#sea')",90,'sea card'); p.js("document.querySelector('#sea').scrollIntoView({block:'start'});0"); time.sleep(1.5); shot('sea'); say(p.js("document.querySelector('#sea').innerText.replace(/\\n+/g,' ').slice(0,420)")); say('long tasks of the page, ms:',p.js("__lt.sort((a,b)=>b-a).slice(0,8).join(' ')")); calm(p); tap(p,'#seaT'); time.sleep(2.5); say('hours open:',p.js("!document.querySelector('#seaH').hidden")); p.js("document.querySelector('#seaH').scrollIntoView({block:'center'});0"); time.sleep(1); shot('sea_hours')
 def light():
-    p=Page(); p.js("App.go('tour')"); time.sleep(1); grabT(p); p.js(f"(()=>{{const d=new Date();d.setHours(24,0,0,0);{t}.setTime(d/36e5+9.5);return 0}})()"); time.sleep(6); shot('light'); say(p.js("['#t2','#sunp','#sunl'].map(q=>__T.document.querySelector(q).innerText.replace(/\\n/g,' ')).join(' | ')"))
+    p=Page(); p.js("App.go('tour')"); time.sleep(1); grabT(p); p.until(f"{t}.R&&{t}.R.q&&__T.document.querySelector('#wait').hidden",90,'weather for the tour'); calm(p); p.js(f"(()=>{{const d=new Date();d.setHours(24,0,0,0);{t}.setTime(d/36e5+9.5);return 0}})()"); time.sleep(6); shot('light'); say(p.js("['#t2','#sunp','#sunl'].map(q=>__T.document.querySelector(q).innerText.replace(/\\n/g,' ')).join(' | ')"))
 def restart():
     sh('am','start','-S','-W','-n',P+'/.MainActivity'); p=Page(); p.until("window.App&&App.F",40,'forecast'); p.js("App.go('tour')"); time.sleep(1); p.until(f"{T}&&{T}.__tour",20,'frame'); grabT(p); p.until(f"{t}.R&&{t}.R.q&&__T.document.querySelector('#wait').hidden",40,'last tour back from the phone memory'); time.sleep(2); say(info(p)); shot('again')
 def offline():
@@ -76,7 +76,7 @@ def offline():
 def satellite():
     p=Page(); p.js("App.go('radar')"); p.until('window.Radar&&Radar.map',30,'map'); time.sleep(3); tap(p,'#radarMode [data-m=sat]'); p.until("Radar.frames.length&&Radar.frames.every(f=>f.im)",70,'satellite pictures'); time.sleep(2); shot('sat'); say(p.js("document.querySelector('#mapPanel').innerText.replace(/\\n/g,' ')"))
 M=open('tools/phone/mode.txt').read().split()
-for f in(opening,sea,light,history,file,sheet_and_back,restart,offline,satellite,mapy):
+for f in(opening,light,sea,history,file,sheet_and_back,restart,offline,satellite,mapy):
     if f.__name__ in M or 'all' in M: step(f)
 say('\nmemory',re.findall(r'TOTAL PSS:\s+\d+|Graphics:\s+\d+',sh('dumpsys','meminfo',P)))
 say('crashes:',[l for l in adb('logcat','-d').split('\n') if 'FATAL EXCEPTION' in l][:5])
