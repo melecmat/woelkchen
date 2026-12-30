@@ -4,9 +4,9 @@ Android weather app with a small cloud who lives in the forecast. GitHub Actions
 the **unsigned** APK lands on the branch `android-apk`. It is signed elsewhere: the key is not in this repository and must never be.
 
 **The page** (`app/src/main/assets/app/js`)
-- `core.js` texts (en, de, cs), data, next two hours · `ui.js` forecast, search, settings, position · `models.js` comparison, "who was right", "how the mix works" · `radar.js` map
+- `core.js` texts (en, de, cs), data, next two hours · `ui.js` forecast, search, settings, position · `models.js` comparison, "who was right", "how the mix works" · `radar.js` map · `sea.js` the sea at places on the coast
 - `mix.js` the Wölkchen mix (learns from 30 days) · `learn.js` measurements and past forecasts · `flow.js` how the rain moves · `rain.js` + `rainworker.js` radar pictures to amounts and to our own forecast, from RainViewer, from Europe's official radar (`opera.js`) or, without any radar, from satellites (LibreWXR)
-- `tour/` the Tour tab, a page of its own in a frame: `land.js` heights from Mapterhorn (AWS terrain tiles when that fails) and names for any area · `live.js` MET Norway, Open-Meteo and what stations just measured · `seen.js` what the satellite sees · `model.js` temperature, wind, rain and clouds at any height, no browser needed · `cloud.js` clouds in 3D · `app.js` picture, tours, panel. It talks to the app with `parent.onTour(…)` and `window.onHost(…)`, see `ui.js`
+- `tour/` the Tour tab, a page of its own in a frame: `land.js` heights from Mapterhorn (AWS terrain tiles when that fails) and names for any area · `live.js` MET Norway, Open-Meteo and what stations just measured · `seen.js` what the satellite sees · `model.js` temperature, wind, rain and clouds at any height, no browser needed · `cloud.js` clouds in 3D · `sun.js` sun and mountain shade · `app.js` picture, tours, panel. It talks to the app with `parent.onTour(…)` and `window.onHost(…)`, see `ui.js`
 - `scene.js` animated landscape · `cloud.js` the cloud on its own layer, and what it does when tapped
 
 **The phone side** (`app/src/main/java`)
@@ -35,6 +35,14 @@ Rain or no rain per day: 87 % right, best match 83 %. Own rain forecast for Cent
 - Radar against rain reports of 652 European airports, 26 to 27 December: RainViewer 0.37, OPERA reflectivity 0.36, OPERA rain rate 0.32 (misses light rain and snow). So RainViewer stays first (fresher, 15 KB a picture instead of 100 or more), OPERA is the second source: by hand on the map, by itself when RainViewer fails.
 - RainViewer's pictures were 3 to 6 minutes older than their time says; the app counts 5.
 - Extra models (JMA, CMA) did not help. Open-Meteo has no regional model for South America, Africa or Southeast Asia.
+
+**What the tests for 2.3 said** (December 2026)
+- Sun: `tour/js/sun.js` agrees with an ephemeris within 0.02° above the horizon. Mountain shade against measured sunshine (10 minutes) of 18 Austrian valley stations, 159 windows in December, February and June: first and last ray 0 minutes off in the middle, 85 % within 10 minutes, 89 % within 20. The quick shadow of the 3D picture agrees with exact rays for 97.5 to 99.4 % of the points. Trees and houses are not in it.
+- Warmth in the sun ("feels like") after Steadman, at most 8°, a rough estimate that nobody measured here.
+- Exposed ridges: 11 of 12 known summits and ridges found, all tested valleys and slopes left alone, 0.8 to 3.7 % of the land marked. The app warns when the free air there blows with 30 km/h or more and shows no gusts of its own, because nothing could check them.
+- Sea (`js/sea.js`) against 39 buoys: waves 0.26 m mean error, never more than one class too low; water 0.48°. Currents and tides have not been checked (Open-Meteo itself calls them limited near the coast). The grades follow the limits of Canoeing Ireland; wind from land to sea counts one force more, the second strongest of six wind models decides.
+- Closed trails, warnings and avalanches are links to the official places, never our own calculation.
+- The virtual phone hangs now and then under the 3D picture, its own home screen too. Drawing one picture costs as much as in 2.2.
 
 **What the tests for 2.2 said** (December 2026; 15 German stations, 10 to 14 days in each season, forecasts one day ahead, measured sunshine and rain)
 - Symbols: the middle of the models' weather codes was badly wrong (sun for cloudy or the other way round) in 11.4 % of the hours of daylight, their mean cloud cover with the limits 50 and 85 % in 3.6 %. Measured sunshine per symbol: 87, 53 and 12 % of the time. The day's symbol from its hours of daylight: 0.7 % badly wrong.

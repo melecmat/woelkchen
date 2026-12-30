@@ -15,7 +15,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport=dict(width=400,height=850),timezone_id=tz); c.route_from_har(f'{D}/{k}.har.zip',url='https://**/*',not_found='abort'); c.route('https://view.eumetsat.int/**',lambda r:r.abort()); c.clock.install(time=T[k]); got={}
         g=c.new_page()
         def keep(r):
-            if r.url.startswith('https://api.open-meteo.com/v1/forecast') and '&latitude='+str(la) not in r.url:
+            if r.url.startswith('https://api.open-meteo.com/v1/forecast') and '&latitude='+str(la) not in r.url and 'daily=' in r.url:
                 try: got['alt' if 'models=' in r.url else 'main']=r.json()
                 except Exception: pass
         g.on('response',keep); c.add_init_script(ns['PREFS']%json.dumps(dict(places=[dict(id=k,name=n,sub='',cc=cc,lat=la,lon=lo)],sel=k,lang=lang,model='mix'))); g.goto('http://127.0.0.1:8138/app/index.html'); g.wait_for_function('window.App&&App.F',timeout=30000); g.wait_for_timeout(5000)
