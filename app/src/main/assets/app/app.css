@@ -232,3 +232,13 @@ body[data-theme=night] #models .seg button[aria-pressed=true]{background:#46539b
 #toast.on{opacity:1}
 .splash{display:grid;gap:12px;justify-items:start;max-width:60vw} .splash .btn{text-shadow:none}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}body.awake #cloudBob{animation:none}}
+
+#sea h3{font:500 15px/1.3 var(--disp);margin:14px 0 2px}#sea p{margin:0}
+.srow{display:grid;grid-template-columns:74px 1fr 50px 68px;gap:8px;align-items:center;min-height:46px;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}
+.srow small{display:block;font-size:12.5px;font-weight:600;color:var(--soft)}.srow>span:nth-last-child(-n+2){text-align:right}.srow .lv{display:flex;align-items:center;gap:8px;min-width:0}.srow .lv i{width:14px;height:14px;border-radius:5px;flex:none}
+#sea .swarn{margin-top:8px;padding:9px 12px;border-radius:14px;background:var(--fill);font-size:14px}
+.stog{display:inline-flex;align-items:center;height:40px;margin:12px 8px 0 0;padding:0 15px;border-radius:20px;background:var(--fill);font:500 14.5px var(--disp)}
+.stog[aria-expanded]::after{content:'';width:8px;height:8px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}.stog[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+.shold{position:relative;margin-top:12px}.shold em{position:absolute;left:0;z-index:1;font:700 12.5px/16px var(--text);color:var(--soft);pointer-events:none}
+#sea .hint{margin-top:10px}
+#sea details{margin-top:8px}#sea summary{font:500 14.5px var(--disp);color:var(--accent);cursor:pointer;list-style:none;padding:4px 0}#sea summary::-webkit-details-marker{display:none}

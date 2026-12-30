@@ -87,7 +87,7 @@
       const c = clouds(x, y, t), T = f.P(z) + r / s + corr(x, y, z) * fade(t), dry = wet(1, z, c) === 0; W /= s;
       return { T, W, F: chill(T, W), dir: (Math.atan2(-sx, -sy) / rad + 360) % 360, cloud: cl / s, rain: dry ? 0 : p / s, risk: ps ? (dry ? 0 : pr / ps) : null, sky: c, at: c && c.cover >= 30 ? (z < c.base ? 'under' : z > c.top ? 'over' : 'in') : '' };
     }
-    return { T0, T1, cells, st, field, fade, corr, query, chill, err, wt, tobs, base, clouds, wet, ceil, see, sees, sight, hasSky: have.length > 0 && low.length > 0 };
+    return { T0, T1, cells, st, free, field, fade, corr, query, chill, err, wt, tobs, base, clouds, wet, ceil, see, sees, sight, hasSky: have.length > 0 && low.length > 0 };
   }
   root.Model = { build, proj, geo, origin }; if (typeof module !== 'undefined') module.exports = root.Model;
 })(typeof window !== 'undefined' ? window : globalThis);

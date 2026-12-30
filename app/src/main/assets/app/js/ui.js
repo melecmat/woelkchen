@@ -210,25 +210,27 @@
   }
   const modelName = (id) => (id === 'mix' ? T('mix') : id === 'best' ? 'Best match' : W.model(id).name);
 
+  const sea = () => { try { return Sea.card(F, F.sea, { dname }); } catch (e) { console.warn('sea', e.message); return ''; } }, link = (u) => { if (N && N.openUrl) N.openUrl(u); else root.open(u, '_blank', 'noopener'); };
   let roll = -24; const unroll = () => { const s = $('#hours'); if (s) s.scrollLeft = +s.dataset.now + roll; }; // a hidden tab forgets where it was
   function draw() {
     if (!F) return; paintSky(F); hero(); if (draw.at !== pk(F.p)) { draw.at = pk(F.p); roll = -24; } // the hours stay where they were, seen from now
-    $('#cards').innerHTML = rainCard() + hourly() + daily() + tiles() + weeks() + `<div class="credits"><b>${T('updated', { t: hm(F.at, F.tz) })}</b>${T('src')}</div>`;
+    $('#cards').innerHTML = rainCard() + hourly() + daily() + sea() + tiles() + weeks() + `<div class="credits"><b>${T('updated', { t: hm(F.at, F.tz) })}</b>${T('src')}</div>`;
     { const s = $('#hours'); unroll(); s.addEventListener('scroll', () => { if (s.clientWidth && s.isConnected) roll = s.scrollLeft - s.dataset.now; }, { passive: true }); } hint(); if (tab === 'models') Models.draw();
   }
-  $('#cards').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
+  $('#cards').addEventListener('click', (e) => { if (Sea.click(e, link)) return; const b = e.target.closest('.day'); if (!b) return; const m = b.nextElementSibling, open = m.hidden; if (open && !m.innerHTML) m.innerHTML = dayMore(F.days[+b.dataset.day]); m.hidden = !open; b.setAttribute('aria-expanded', open); });
 
   /* ---------- loading: show the quick parts first, add the rest as it arrives ---------- */
   let ticket = 0;
   async function refresh(force) {
     const my = ++ticket, p = place(); if (!p) return welcome(); $('#home').classList.remove('empty'); document.body.classList.remove('new'); const part = { mods: W.peek('x:' + pk(p)), ens: W.peek('e:' + pk(p)), weeks: W.peek('w:' + pk(p)), learned: Learn.table(p) }; let past = (W.peek('y:' + pk(p)) || {}).list || [], latest = null; const sights = () => { const o = past.filter((q) => !q.no && q.t > now() - 27 * H && !(latest && q.t > latest.t - 0.4 * H)); if (latest) o.push(latest); return o; };
     const old = W.peek('m:' + pk(p)); let main = old; let nc = null;
-    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned, sights()); F.learned = part.learned; F.weeks = part.weeks; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); draw(); };
+    const show = () => { if (my !== ticket || !main) return; F = build(p, main, part.mods, part.ens, part.learned, sights()); F.learned = part.learned; F.weeks = part.weeks; F.sea = part.sea; F.nc = nc || modelNc(main); F.rain = W.readNowcast(F.nc); draw(); };
     if (old && now() - old.at < 6 * H) show(); else if (!F || F.p.id !== p.id) splash(p);
     try { main = await load.main(p, force); } catch (e) { if (my !== ticket) return; if (old) { main = Object.assign({ stale: true }, old); show(); } else splash(p, true); return; }
     if (my !== ticket) return; show();
     const jobs = [W.nowcast(p, main, force).then((x) => { nc = x; }), load.models(p, force).then((x) => { part.mods = x; }), load.ens(p).then((x) => { part.ens = x; }), load.weeks(p).then((x) => { part.weeks = x; })];
     jobs.push(jobs[1].then(() => Promise.allSettled(jobs.slice(0, 4))).then(() => (my === ticket ? Learn.learn(p, main.d.elevation) : null)).then((x) => { if (x) part.learned = x; }));
+    jobs.push(Sea.load(p, force).then((x) => { part.sea = x; }));
     jobs.push(Seen.at(p.lat, p.lon).then((x) => { latest = x; })); jobs.push(Seen.past((t) => Seen.at(p.lat, p.lon, t), past).then((x) => { past = x; W.put('y:' + pk(p), { at: now(), list: x }); }));
     let pend = false; jobs.forEach((j) => j.then(() => { if (!pend) { pend = true; setTimeout(() => { pend = false; const top = $('#home').scrollTop, open = [...document.querySelectorAll('.day[aria-expanded=true]')].map((b) => b.dataset.day); show(); open.forEach((i) => { const b = document.querySelector(`.day[data-day="${i}"]`); if (b) b.click(); }); $('#home').scrollTop = top; }, 120); } }).catch(() => { /* the main forecast stands on its own */ }));
     await Promise.allSettled(jobs);
@@ -346,7 +348,7 @@
     const css = getComputedStyle(document.documentElement), state = () => { if (!up) return; const p = place(), g = prefs.gps; f.contentWindow.onHost('state', { on, lang: W.lang(), theme: document.body.dataset.theme, st: css.getPropertyValue('--st'), sb: css.getPropertyValue('--sb'), native: !!N, place: p && { id: p.id, name: p.name, lat: p.lat, lon: p.lon, cc: p.cc || '' }, gps: g && { lat: g.lat, lon: g.lon, at: g.at } }); };
     const send = (what, v) => { if (up) f.contentWindow.onHost(what, v); else if (what !== 'resume' && what !== 'http') { wait.push([what, v]); if (!f) make(); } };
     function make() { f = document.createElement('iframe'); f.title = T('trail'); f.src = 'tour/index.html'; $('#tour').append(f); }
-    root.onTour = (what, v) => { if (what === 'ready') { up = true; state(); wait.splice(0).forEach((m) => f.contentWindow.onHost(...m)); } else if (what === 'cover') document.body.classList.toggle('covered', !!v); else if (what === 'locate') locate('peek'); else if (what === 'toast') toast(v); };
+    root.onTour = (what, v) => { if (what === 'ready') { up = true; state(); wait.splice(0).forEach((m) => f.contentWindow.onHost(...m)); } else if (what === 'cover') document.body.classList.toggle('covered', !!v); else if (what === 'locate') locate('peek'); else if (what === 'toast') toast(v); else if (what === 'open' && /^https:\/\//.test(v)) link(v); };
     return { send, state, show() { on = true; if (!f) make(); else state(); }, hide() { if (!on) return; on = false; document.body.classList.remove('covered'); state(); }, back: () => up && f.contentWindow.onBack() };
   })();
 

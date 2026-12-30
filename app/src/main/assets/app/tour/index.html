@@ -8,21 +8,24 @@
 <div id="wait"><div class="w1"><b id="waitT"></b><i><u id="waitB"></u></i><button class="btn" id="waitR" hidden></button></div></div>
 <div class="mapTop"><div id="layers" class="seg"></div></div>
 <div id="ladder"></div>
-<div id="side"><button class="pill" id="bC" aria-pressed="true"></button><button class="pill" id="bO" aria-pressed="false"></button></div>
+<div id="side"><button class="pill" id="bC" aria-pressed="true"></button><button class="pill" id="bS" aria-pressed="true"></button><button class="pill" id="bO" aria-pressed="false"></button></div>
 <section id="panel" class="mapPanel">
   <div class="head"><button class="round acc" id="pick"></button><button class="w" id="ttl"><b id="t1"></b><span id="t2"></span></button><button class="round" id="more" aria-expanded="false"></button></div>
   <p id="cloudline"></p>
+  <p id="sunp"></p>
   <div class="days" id="days"></div>
-  <div class="time"><output id="hh"></output><input type="range" id="hour" min="0" max="23" step="1"><button class="chip" id="nowB" hidden></button></div>
+  <div class="time"><output id="hh"></output><input type="range" id="hour" min="0" max="23.75" step="0.25"><button class="chip" id="nowB" hidden></button></div>
   <div id="big" hidden>
     <div id="rbox" hidden>
       <div id="stats" class="num"></div>
       <svg id="prof" tabindex="0" role="img"></svg>
       <p id="read" class="num"></p>
       <p id="sky"></p>
+      <p id="sunl"></p>
       <div class="opt"><button class="chip" id="flip"></button><button class="chip" id="pace"></button></div>
       <details id="tabd"><summary></summary><div class="scroll"><table class="num"><thead id="th"></thead><tbody id="tb"></tbody></table></div></details>
     </div>
+    <div class="opt" id="links" hidden></div>
     <details id="acc"><summary></summary><div id="accT"></div></details>
   </div>
 </section>
@@ -30,5 +33,5 @@
 <div id="sheet" hidden></div>
 <input type="file" id="gpx" hidden>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/LineSegmentsGeometry.js"></script><script src="vendor/LineGeometry.js"></script><script src="vendor/LineMaterial.js"></script><script src="vendor/LineSegments2.js"></script><script src="vendor/Line2.js"></script><script src="vendor/mvt.js"></script>
-<script src="js/text.js"></script><script src="js/seen.js"></script><script src="js/model.js"></script><script src="js/land.js"></script><script src="js/live.js"></script><script src="js/cloud.js"></script><script src="js/app.js"></script>
+<script src="js/text.js"></script><script src="js/seen.js"></script><script src="js/sun.js"></script><script src="js/model.js"></script><script src="js/land.js"></script><script src="js/live.js"></script><script src="js/cloud.js"></script><script src="js/app.js"></script>
 </body></html>
