@@ -1,0 +1,93 @@
+10:13:11
+Mem:           15700        5953        1401          47        8728        9747
+4646.78 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:16
+Mem:           15700        5983        1341          47        8758        9716
+4674.56 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:21
+Mem:           15700        6060        1249          47        8773        9640
+4735.56 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:26
+Mem:           15700        6135        1154          47        8793        9565
+4817.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:31
+Mem:           15700        6239        1030          47        8813        9461
+4910.96 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:36
+Mem:           15700        6247        1017          47        8818        9452
+4913.61 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:41
+Mem:           15700        6333         893          47        8857        9367
+4992.05 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:46
+Mem:           15700        6331         877          47        8874        9368
+4995.21 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:51
+Mem:           15700        6340         836          47        8907        9360
+4999.53 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:13:56
+Mem:           15700        6366         799          47        8918        9334
+5015.55 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:01
+Mem:           15700        6377         766          47        8940        9323
+5022.54 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:06
+Mem:           15700        6374         764          47        8944        9326
+5022.55 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:12
+Mem:           15700        6374         689          47        9019        9326
+5022.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:17
+Mem:           15700        6375         655          47        9052        9325
+5022.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:22
+Mem:           15700        6379         564          47        9140        9321
+5026.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:27
+Mem:           15700        6376         532          47        9175        9324
+5026.65 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:32
+Mem:           15700        6376         531          47        9176        9324
+5026.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:37
+Mem:           15700        6376         521          47        9186        9324
+5026.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:42
+Mem:           15700        6025         822          47        9236        9675
+5040.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:47
+Mem:           15700        6023         821          47        9239        9677
+5040.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:52
+Mem:           15700        6017         826          47        9240        9683
+5040.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:14:57
+Mem:           15700        6017         823          47        9243        9683
+5040.66 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:02
+Mem:           15700        6018         820          47        9244        9681
+5040.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:07
+Mem:           15700        6018         821          47        9244        9682
+5040.68 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:12
+Mem:           15700        6017         821          47        9244        9682
+5040.45 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:17
+Mem:           15700        6034         740          47        9309        9666
+5054.36 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:22
+Mem:           15700        6035         739          47        9309        9665
+5054.36 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:27
+Mem:           15700        6036         737          47        9309        9663
+5054.33 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:32
+Mem:           15700        6036         738          47        9309        9664
+5054.27 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:37
+Mem:           15700        6032         741          47        9310        9668
+5054.28 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless
+10:15:42
+Mem:           15700        6034         739          48        9310        9665
+5054.65 MB /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless

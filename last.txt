@@ -1,0 +1,40 @@
+I/resolv  (  358): doQuery: rcode=0, ancount=8, return value=169
+W/.googlesdksetup( 2000): Cleared Reference was only reachable from finalizer (only reported once)
+D/ActivityManager(  545): freezer override set to false
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=6241 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+W/YouTubeMusic( 1986): Could not register for notifications with InnerTube: 
+W/YouTubeMusic( 1986): abqx: zvm: Precondition check failed.
+W/YouTubeMusic( 1986): 	at abqn.apply(Unknown Source:4)
+W/YouTubeMusic( 1986): 	at yyi.r(PG:5)
+W/YouTubeMusic( 1986): 	at yyi.b(PG:2)
+W/YouTubeMusic( 1986): 	at abqp.d(PG:4)
+W/YouTubeMusic( 1986): 	at agsb.c(PG:63)
+W/YouTubeMusic( 1986): 	at agsb.i(PG:4)
+W/YouTubeMusic( 1986): 	at agsb.c(PG:92)
+W/YouTubeMusic( 1986): 	at agsb.j(PG:38)
+W/YouTubeMusic( 1986): 	at agsb.d(PG:3)
+W/YouTubeMusic( 1986): 	at agrz.run(Unknown Source:2)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+W/YouTubeMusic( 1986): 	at smg.run(PG:2)
+W/YouTubeMusic( 1986): 	at java.lang.Thread.run(Thread.java:1012)
+W/YouTubeMusic( 1986): 	at snu.run(PG:5)
+W/YouTubeMusic( 1986): Caused by: zvm: Precondition check failed.
+W/YouTubeMusic( 1986): 	at abpb.e(PG:5)
+W/YouTubeMusic( 1986): 	at zhp.f(PG:1)
+W/YouTubeMusic( 1986): 	at zhp.e(PG:1)
+W/YouTubeMusic( 1986): 	at zgl.run(PG:19)
+W/YouTubeMusic( 1986): 	at aosb.run(PG:3)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+W/YouTubeMusic( 1986): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+W/YouTubeMusic( 1986): 	at yxr.run(PG:11)
+W/YouTubeMusic( 1986): 	at java.lang.Thread.run(Thread.java:1012)
+W/YouTubeMusic( 1986): Caused by: efc
+W/YouTubeMusic( 1986): 	at zgl.run(PG:13)
+W/YouTubeMusic( 1986): 	... 5 more
+D/EGL_emulation( 3222): app_time_stats: avg=4587.23ms min=4587.23ms max=4587.23ms count=1
+I/resolv  (  358): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+I/resolv  (  358): res_nmkquery: (QUERY, IN, A)
+I/resolv  (  358): res_nmkquery: (QUERY, IN, AAAA)

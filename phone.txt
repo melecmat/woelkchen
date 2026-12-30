@@ -1,0 +1,20 @@
+
+## opening
+page: after 3.0 s
+Chrome/113
+forecast: after 3.3 s
+frame: after 1.4 s
+Tour shows weather: after 14.3 s
+everything there: after 0.0 s
+{"tour":null,"src":null,"pts":null,"stats":"","read":"","sky":"","obs":{"met":true,"om":true,"prof":true,"seen":true,"blind":false,"more":true,"obs":5},"err":{"n":5,"raw":1.4420762149470534,"loo":0.5073438414216064}}
+[["Karlova Studánka",795,2.5,2.3],["Suchá Rudná, Hubertka",956,0.8,1.5],["Praděd",1490,-2.8,-0.5],["Malý Děd",1367,-2.4,0],["Jelení studánka",1238,-1.4,0.3]]
+pictures in 3 s while turning 7
+step in time takes ms 355
+
+## light
+weather for the tour: NOT within 90 s
+frames in 1.5 s: 91 after 0 looks
+Donnerstag 9:30 · Wetter von 10:15 | Sonne am Ort: 7:55–13:15 (ohne Wolken) | 
+
+memory ['Graphics:        0', 'TOTAL PSS:   128892']
+crashes: []

@@ -1,0 +1,120 @@
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 1520): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 1520): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 1520): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+I/HeterodyneSyncScheduler( 1520): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+D/nativeloader( 5034): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5034): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+E/RecoverySnapshotStorage(  545): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+E/RecoverySnapshotStorage(  545): 	at libcore.io.Linux.open(Native Method)
+E/RecoverySnapshotStorage(  545): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+E/RecoverySnapshotStorage(  545): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+E/RecoverySnapshotStorage(  545): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+D/EGL_emulation( 3222): app_time_stats: avg=10757.70ms min=10757.70ms max=10757.70ms count=1
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1573): Access denied finding property "ro.hardware.chipname"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 1520): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 1520): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 1520): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 1520): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+I/cr_CronetUrlRequestContext( 4558): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@385e27d
+D/EGL_emulation(  906): app_time_stats: avg=14165.32ms min=14165.32ms max=14165.32ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=1023.16ms min=130.27ms max=2785.88ms count=3
+D/EGL_emulation(  906): app_time_stats: avg=1875.94ms min=1875.94ms max=1875.94ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=3217.11ms min=3217.11ms max=3217.11ms count=1
+D/EGL_emulation(  906): app_time_stats: avg=3191.47ms min=3191.47ms max=3191.47ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=1799.70ms min=1799.70ms max=1799.70ms count=1
+D/EGL_emulation(  906): app_time_stats: avg=381.99ms min=9.71ms max=1561.64ms count=5
+D/EGL_emulation( 3222): app_time_stats: avg=2056.99ms min=2056.99ms max=2056.99ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=1871.71ms min=1871.71ms max=1871.71ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=2072.87ms min=2072.87ms max=2072.87ms count=1
+D/nativeloader( 5297): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5297): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+D/EGL_emulation( 3222): app_time_stats: avg=1677.46ms min=1677.46ms max=1677.46ms count=1
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1137): Access denied finding property "ro.vendor.aware_available"
+D/nativeloader( 5449): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5449): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+D/EGL_emulation(  906): app_time_stats: avg=2851.93ms min=63.81ms max=8384.02ms count=3
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+D/EGL_emulation(  906): app_time_stats: avg=4650.43ms min=4650.43ms max=4650.43ms count=1
+D/EGL_emulation(  906): app_time_stats: avg=4785.56ms min=4785.56ms max=4785.56ms count=1
+D/nativeloader( 5636): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5636): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+D/nativeloader( 5715): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5715): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+W/libc    ( 5715): Access denied finding property "ro.hardware.chipname"
+D/libEGL  ( 5715): loaded /vendor/lib64/egl/libEGL_emulation.so
+D/libEGL  ( 5715): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+D/libEGL  ( 5715): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+I/SemanticLocation( 5636): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 5636): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 5636): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 5636): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 5636): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 5636): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+I/SemanticLocation( 5636): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+I/SemanticLocation( 5636): 	at libcore.io.Linux.open(Native Method)
+I/SemanticLocation( 5636): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 5636): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+I/SemanticLocation( 5636): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+I/SemanticLocation( 5636): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+W/libc    ( 2772): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 2772): Access denied finding property "service.adb.tls.port"
+D/nativeloader( 5866): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk
+D/nativeloader( 5866): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.
+D/EGL_emulation(  906): app_time_stats: avg=4494.69ms min=4494.69ms max=4494.69ms count=1
+I/ContentCaptureHelper( 1177): Setting logging level to DEBUG
+I/lowmemorykiller(  153): lmkd data connection established
+I/lowmemorykiller(  153): Using psi monitors for memory pressure detection
+I/lowmemorykiller(  153): Properties reinitilized
+I/lowmemorykiller( 6074): lmkd updated properties successfully
+I/lowmemorykiller(  153): lmkd data connection dropped
+I/lowmemorykiller(  153): closing lmkd data connection
+D/EGL_emulation(  906): app_time_stats: avg=33188.83ms min=33188.83ms max=33188.83ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=93237.02ms min=93237.02ms max=93237.02ms count=1
+D/EGL_emulation( 3222): app_time_stats: avg=4587.23ms min=4587.23ms max=4587.23ms count=1
