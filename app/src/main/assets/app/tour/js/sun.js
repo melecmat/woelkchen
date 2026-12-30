@@ -16,7 +16,7 @@
   /** Height of the skyline seen from (x, y, z), in the direction az. H: hAt(x, y), L: the land. */
   function skyline(L, hAt, x, y, z, az) {
     const dx = Math.sin(az * rad), dy = Math.cos(az * rad), half = L.w * L.cell / 2, st = L.cell * 0.7; let m = -1; const eye = Math.max(z, hAt(x, y)) + 2;
-    for (let d = L.cell * 1.2, k = 1; ; d += st * k) { const X = x + dx * d, Y = y + dy * d; if (Math.abs(X) > half || Math.abs(Y) > half) break; const v = (hAt(X, Y) - eye - d * d * CURVE) / d; if (v > m) m = v; if ((L.hi - eye - d * d * CURVE) / d < m) break; if (d > 12000) k = 2; }
+    for (let d = L.cell * 1.2, k = 1; ; d += st * k) { const X = x + dx * d, Y = y + dy * d; if (!(Math.abs(X) <= half && Math.abs(Y) <= half)) break; const v = (hAt(X, Y) - eye - d * d * CURVE) / d; if (v > m) m = v; if ((L.hi - eye - d * d * CURVE) / d < m) break; if (d > 12000) k = 2; }
     return Math.atan(m) / rad;
   }
   // share of the sun's disc (0.53° wide) above a skyline; without mountains the horizon lies at 0°
